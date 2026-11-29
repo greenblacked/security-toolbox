@@ -21,26 +21,37 @@
       <div class="search-form-row">
         <div class="search-input-wrap">
           ${searchIcon}
-          <input id="search-query" name="q" type="search" maxlength="120" placeholder="OIDC or pod security" autocomplete="off" enterkeyhint="search" autofocus>
+          <input id="search-query" name="q" type="search" maxlength="120" placeholder="Search guides, checks, and labs" autocomplete="off" enterkeyhint="search">
         </div>
         <button type="submit" class="search-submit">Search</button>
       </div>
     </form>
     <p id="search-status" role="status"></p>
-    <a class="text-link search-browse" href="/#guides" hidden>Browse topics</a>
-    <div class="search-results-scroll"><ul id="search-results"></ul>
-    <button type="button" class="repo-link search-more" hidden>Show more results</button></div>`;
+    <div class="search-results-scroll">
+      <div class="search-examples" role="group" aria-label="Example searches" hidden>
+        <button type="button">RBAC</button>
+        <button type="button">OIDC</button>
+        <button type="button">Secret rotation</button>
+      </div>
+      <a class="text-link search-browse" href="/#guides" hidden>Browse guides</a>
+      <ul id="search-results"></ul>
+      <button type="button" class="repo-link search-more" hidden>Show more results</button>
+    </div>`;
   document.body.append(dialog);
 
   const form = dialog.querySelector('form');
   const input = dialog.querySelector('input');
   const submit = dialog.querySelector('.search-submit');
   const status = dialog.querySelector('#search-status');
+  const examples = dialog.querySelector('.search-examples');
   const browse = dialog.querySelector('.search-browse');
+  const closeButton = dialog.querySelector('.search-close');
   const results = dialog.querySelector('#search-results');
   const more = dialog.querySelector('.search-more');
   const scroller = dialog.querySelector('.search-results-scroll');
   const pageSize = 8;
+  const visualViewport = window.visualViewport;
+  const touchInput = matchMedia('(pointer: coarse)');
   let currentResults;
   let rendered = 0;
   let indexRequest;
@@ -215,17 +226,20 @@
     return indexRequest;
   }
 
-  async function search(remembered) {
+  async function search(remembered, fromExample = false) {
     const version = ++searchVersion;
     const query = input.value.trim();
     const terms = words(query);
     results.replaceChildren();
+    scroller.scrollTop = 0;
     more.hidden = true;
     currentResults = undefined;
     submit.textContent = 'Search';
     browse.hidden = true;
+    examples.hidden = true;
     if (!terms.length) {
-      status.textContent = 'Find guides, checks, policies, labs, and security skills.';
+      status.textContent = 'Try an example search';
+      examples.hidden = false;
       browse.hidden = false;
       return;
     }
@@ -238,6 +252,9 @@
         .filter(entry => entry.score > 0)
         .sort((a, b) => b.score - a.score || a.doc.title.localeCompare(b.doc.title));
       render(entries, terms, query, remembered);
+      if (fromExample && document.activeElement === closeButton) {
+        (results.querySelector('a') || browse).focus();
+      }
     } catch {
       if (dialog.open && version === searchVersion && input.value.trim() === query) {
         status.textContent = 'Search is unavailable. Please try again.';
@@ -246,12 +263,29 @@
     }
   }
 
+  function fitSearchViewport() {
+    if (!dialog.open || !visualViewport) return;
+    if (visualViewport.scale !== 1) {
+      dialog.style.removeProperty('--search-viewport-top');
+      dialog.style.removeProperty('--search-viewport-height');
+      return;
+    }
+    dialog.style.setProperty('--search-viewport-top', `${visualViewport.offsetTop}px`);
+    dialog.style.setProperty('--search-viewport-height', `${visualViewport.height}px`);
+  }
+
+  visualViewport?.addEventListener('resize', fitSearchViewport);
+  visualViewport?.addEventListener('scroll', fitSearchViewport);
+
   function openSearch(trigger, remembered) {
     if (dialog.open) return;
     returnFocus = trigger;
     dialog.showModal();
-    input.focus();
-    input.select();
+    fitSearchViewport();
+    if (!touchInput.matches && !remembered) {
+      input.focus();
+      input.select();
+    }
     search(remembered);
   }
 
@@ -286,7 +320,14 @@
     });
     observer.observe(headerTrigger);
   }
-  dialog.querySelector('.search-close').addEventListener('click', () => dialog.close());
+  closeButton.addEventListener('click', () => dialog.close());
+  examples.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    input.value = button.textContent;
+    closeButton.focus({preventScroll: true});
+    search(undefined, true);
+  });
   browse.addEventListener('click', event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     returnFocus = null;

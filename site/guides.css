@@ -61,6 +61,16 @@
   background: var(--panel);
 }
 .guide-jump summary, .guide-menu summary { min-height: var(--target); padding: var(--space-1) var(--space-2); cursor: pointer; }
+.guide-jump summary {
+  align-content: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.guide-jump-section { color: var(--accent); }
+.guide-jump-section::before { content: " · "; }
+.guide-jump nav { max-height: min(45vh, 20rem); overflow: auto; overscroll-behavior: contain; }
+.guide-jump :is(a, summary):focus-visible { outline-offset: -2px; }
 .guide-content .guide-jump ul, .guide-menu ul { margin: 0; padding: 0; list-style: none; }
 .guide-content .guide-jump li + li { margin-block-start: 0; }
 .guide-content .guide-jump a { color: var(--muted); }
@@ -78,7 +88,7 @@
   color: var(--accent);
   text-transform: uppercase;
   letter-spacing: .09em;
-  font: 700 .7rem/1.4 var(--mono);
+  font: 700 .75rem/1.4 var(--sans);
 }
 .guide-sidebar a, .guide-toc a, .guide-menu a { font-size: .88rem; line-height: 1.4; }
 .guide-sidebar .nav-group + .nav-group { margin-top: 0; }
@@ -86,7 +96,7 @@
 .guide-sidebar .nav-group [open] > ul { margin-block-end: var(--space-1); }
 .guide-sidebar a { padding-inline-start: var(--space-4); }
 .guide-sidebar a[aria-current] { border-radius: var(--radius); background: var(--inset); box-shadow: inset .15rem 0 var(--accent); }
-.guide-content { max-width: 74ch; overflow-wrap: anywhere; }
+.guide-content { max-width: 70ch; overflow-wrap: anywhere; }
 .guide-content h1, .missing-page h1 {
   font-family: var(--sans);
   font-weight: 650;
@@ -124,6 +134,13 @@
   scrollbar-color: var(--line) transparent;
 }
 .guide-content .table-scroll { max-width: 100%; margin-top: var(--space-3); overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.guide-content .table-scroll-hint { display: none; }
+.guide-content .table-scroll[tabindex] + .table-scroll-hint {
+  display: block;
+  margin-block: var(--space-1) 0;
+  color: var(--muted);
+  font-size: .875rem;
+}
 
 /* Keep controls outside the horizontal scroller so they never cover a line. */
 .code-block { margin-top: var(--space-3); }
@@ -294,6 +311,17 @@
   .guide-content > p:first-of-type { font-size: 1.0625rem; }
 }
 
+@media screen and (max-width: 70rem) and (min-height: 31rem) {
+  .guide-jump {
+    position: sticky;
+    z-index: 2;
+    top: max(var(--space-1), env(safe-area-inset-top));
+  }
+  .guide-content :is(h2, h3)[id] {
+    scroll-margin-block-start: calc(var(--target) + var(--space-4) + env(safe-area-inset-top));
+  }
+}
+
 /* Let the document scroll long navigation lists on short screens. */
 @media (max-height: 30rem) {
   .guide-sidebar, .guide-toc { position: static; max-height: none; overflow-y: visible; }
@@ -304,6 +332,7 @@
 }
 
 @media print {
+  .guide-content .table-scroll[tabindex] + .table-scroll-hint { display: none; }
   .guide-layout { width: auto; display: block; padding-block: 0; }
   .guide-content { max-width: none; }
   .guide-content :is(a, h2, h3):target, .guide-content a, .reference-list a { color: inherit; }

@@ -229,7 +229,7 @@ md.renderer.rules.table_open = (tokens, index, options, env) => {
   const label = columns.length ? `Table ${env.tables}: ${columns.join(', ')}` : `Table ${env.tables}`;
   return `<div class="table-scroll" data-table-label="${escape(label)}">\n<table>\n`;
 };
-md.renderer.rules.table_close = () => '</table>\n</div>\n';
+md.renderer.rules.table_close = () => '</table>\n</div>\n<p class="table-scroll-hint" aria-hidden="true">Scroll table horizontally ↔</p>\n';
 
 // Every code block gets a copy button. The markup is built here because the CSP
 // allows no inline script; the button stays hidden until code-copy.js runs, so a
@@ -403,7 +403,7 @@ for (const page of pages) {
 
   const tocList = toc.map(([id, text]) => `<li><a href="#${escape(id)}">${escape(text)}</a></li>`).join('');
   const guideJump = toc.length
-    ? `<details class="guide-jump"><summary>On this page</summary><nav aria-label="On this page"><ul>${tocList}</ul></nav></details>`
+    ? `<details class="guide-jump"><summary>On this page<span class="guide-jump-section" hidden></span></summary><nav aria-label="On this page"><ul>${tocList}</ul></nav></details>`
     : '';
   const articleContent = guideJump ? content.replace('</h1>', () => `</h1>${guideJump}`) : content;
 
