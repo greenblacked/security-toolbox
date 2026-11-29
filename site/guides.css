@@ -285,12 +285,13 @@
   .guide-layout { display: block; padding-block: var(--space-5) var(--space-6); }
   .guide-sidebar { display: none; }
   .guide-menu { display: block; margin-bottom: var(--space-3); border-block: 1px solid var(--line); }
-  .guide-content h1 { font-size: clamp(2.6rem, 10vw, 3.5rem); }
+  .guide-content h1 { font-size: clamp(2rem, 7.4vw, 3.5rem); }
   .breadcrumb { margin-bottom: var(--space-3); }
 }
 
 @media (max-width: 37rem) {
   .guide-layout { width: calc(100% - 2rem); }
+  .guide-content > p:first-of-type { font-size: 1.0625rem; }
 }
 
 /* Let the document scroll long navigation lists on short screens. */

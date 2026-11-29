@@ -390,8 +390,8 @@ body:has(.hero) {
    rather than only opacity so a hidden control cannot take focus. */
 .to-top {
   position: fixed;
-  right: clamp(var(--space-3), 3vw, var(--space-5));
-  bottom: clamp(var(--space-3), 3vw, var(--space-5));
+  right: max(clamp(var(--space-3), 3vw, var(--space-5)), env(safe-area-inset-right));
+  bottom: max(clamp(var(--space-3), 3vw, var(--space-5)), env(safe-area-inset-bottom));
   z-index: 2;
   display: grid;
   place-items: center;
@@ -429,7 +429,9 @@ body:has(.hero) {
 .guide span[aria-hidden], .tool-panel li a span[aria-hidden] {
   transition: transform var(--motion-fast) var(--ease-out);
 }
-.guide:hover span[aria-hidden], .tool-panel li a:hover span[aria-hidden] { transform: translateX(.3rem); }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .guide:hover span[aria-hidden], .tool-panel li a:hover span[aria-hidden] { transform: translateX(.3rem); }
+}
 .button.primary {
   transition: background-color var(--motion-fast) var(--ease-out),
     transform var(--motion-fast) var(--ease-out),
@@ -793,15 +795,25 @@ html:has(#site-search[open]) { overflow: hidden; }
 }
 @media (max-width: 37rem) {
   .wrap { width: calc(100% - 2rem); }
-  .site-nav { order: 0; margin: 0; flex-wrap: wrap; justify-content: flex-start; gap: 0 1.2rem; }
-  .header-actions { order: 0; }
-  .site-header .site-nav { margin-inline: 0; }
-  .site-nav a { padding-inline: .25rem; white-space: nowrap; font-size: .8rem; }
+  .site-header .site-nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 var(--space-1);
+  }
+  .site-nav a {
+    justify-content: center;
+    padding: .35rem .15rem;
+    font-size: .825rem;
+    line-height: 1.25;
+    text-align: center;
+  }
+  .site-nav a:focus-visible { outline-offset: -2px; }
   .hero { padding-block: var(--space-5); gap: var(--space-4); }
-  .hero h1 { font-size: clamp(2.5rem, 10.75vw, 3.75rem); }
+  .hero h1 { font-size: clamp(2.15rem, 9.7vw, 3.75rem); }
   .hero-copy .eyebrow { margin: 0 0 var(--space-3); }
   .hero-copy > p { margin-block: var(--space-3); font-size: 1rem; }
   .hero-actions { gap: var(--space-1) var(--space-3); }
+  .section h2 { font-size: clamp(1.9rem, 7.3vw, 2.65rem); }
   .quickstart-top { padding: var(--space-2) var(--space-3); }
   .quickstart-body { padding: var(--space-3); }
   .command { margin-top: var(--space-3); }
@@ -822,7 +834,8 @@ html:has(#site-search[open]) { overflow: hidden; }
   .header-inner .brand-mark { width: 1.5rem; }
   .header-actions { column-gap: .25rem; }
   .header-actions #theme-toggle { padding-inline: .45rem; font-size: .875rem; }
-  .site-header .site-nav { column-gap: .35rem; }
+  .hero-actions { width: 100%; }
+  .hero-actions .primary { flex: 1 0 100%; }
 }
 
 @media print {
@@ -907,10 +920,6 @@ html:has(#site-search[open]) { overflow: hidden; }
 }
 
 @media screen and (max-width: 37rem) {
-  .hero h1 {
-    font-size: clamp(2.45rem, 10vw, 3.75rem);
-  }
-
   .security-steps {
     grid-template-columns: minmax(0, 1fr);
     row-gap: 0;
