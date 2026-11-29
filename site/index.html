@@ -45,23 +45,29 @@
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
         <h1 id="hero-title">Security operations <em>in practice.</em></h1>
-        <p>Protect critical systems, validate controls with authorized assessments, and turn detections into response, recovery, and verified fixes.</p>
-        <div class="hero-actions"><a class="button primary" href="/#guides">Browse guides</a><a class="text-link" href="/start/">Follow the security flow <span aria-hidden="true">→</span></a></div>
+        <p>Inspect a permission, trace its impact, and find the guide for your platform.</p>
+        <div class="hero-actions"><a class="button primary" href="/#guides">Browse guides</a></div>
       </div>
 
-      <aside class="quickstart" aria-labelledby="flow-title">
-        <div class="quickstart-body">
-          <h2 id="flow-title">From risk to verified fix</h2>
-          <ol class="security-steps">
-            <li><a href="/start/#1-govern-and-identify">Govern and identify</a></li>
-            <li><a href="/start/#2-protect">Protect</a></li>
-            <li><a href="/start/#3-validate-controls">Validate controls</a></li>
-            <li><a href="/start/#4-detect-and-investigate">Detect and investigate</a></li>
-            <li><a href="/start/#5-respond-and-recover">Respond and recover</a></li>
-            <li><a href="/start/#6-improve-and-retest">Improve and retest</a></li>
-          </ol>
+      <fieldset class="finding">
+        <legend>Permission review</legend>
+        <div class="finding-options">
+          <label><input type="radio" name="example" value="kubernetes" checked>Kubernetes</label>
+          <label><input type="radio" name="example" value="actions">GitHub Actions</label>
         </div>
-      </aside>
+        <div class="finding-detail finding-kubernetes">
+          <h2><code>list</code> on <code>secrets</code></h2>
+          <p>This permission lets an identity read Secret values throughout the scope of its grant.</p>
+          <p><strong>Review</strong> the role binding and whether the workload needs Secret access.</p>
+          <a class="text-link" href="/kubernetes/#rbac">Read the RBAC guide →</a>
+        </div>
+        <div class="finding-detail finding-actions">
+          <h2><code>permissions: write-all</code></h2>
+          <p>A workflow-level grant gives jobs broad write access wherever repository policy allows it.</p>
+          <p><strong>Review</strong> which jobs publish or modify content. Grant write access only to those jobs.</p>
+          <a class="text-link" href="/github/#the-token-and-permission-model">Read the token permissions guide →</a>
+        </div>
+      </fieldset>
     </section>
 
     <section id="guides" class="section section-layout" aria-labelledby="guides-title" tabindex="-1">
@@ -79,6 +85,21 @@
         <li><a class="guide" href="/supply-chain/"><h3>Supply chain</h3><p>Build provenance, dependencies, and artifact integrity.</p><span aria-hidden="true">→</span></a></li>
         <li><a class="guide" href="/secrets/"><h3>Secrets</h3><p>Secret storage, delivery, and rotation.</p><span aria-hidden="true">→</span></a></li>
       </ul>
+    </section>
+
+    <section class="section section-layout" aria-labelledby="flow-title">
+      <div class="section-heading">
+        <h2 id="flow-title">From risk to verified fix</h2>
+        <a class="text-link" href="/start/">Follow the security flow →</a>
+      </div>
+      <ol class="security-steps">
+            <li><a href="/start/#1-govern-and-identify">Govern and identify</a></li>
+            <li><a href="/start/#2-protect">Protect</a></li>
+            <li><a href="/start/#3-validate-controls">Validate controls</a></li>
+            <li><a href="/start/#4-detect-and-investigate">Detect and investigate</a></li>
+            <li><a href="/start/#5-respond-and-recover">Respond and recover</a></li>
+            <li><a href="/start/#6-improve-and-retest">Improve and retest</a></li>
+          </ol>
     </section>
 
     <section id="teams" class="section section-layout" aria-labelledby="teams-title">
