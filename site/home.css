@@ -8,20 +8,20 @@
 
 :root {
   color-scheme: dark;
-  --bg: #141d1b;
-  --panel: #1b2926;
-  --inset: #101917;
-  --ink: #f5f1e7;
-  --muted: #b9c8bf;
-  --line: #3b5149;
-  --control-line: #839c8e;
-  --accent: #f3bd83;
-  --accent-hover: #ffd5a7;
-  --on-accent: #26170c;
-  --panel-hover: #263a34;
-  --overlay: rgb(7 16 13 / .76);
-  --shade: #0c1512;
-  --dialog-shadow: 0 24px 65px rgb(7 16 13 / .42);
+  --bg: #14181f;
+  --panel: #1e252f;
+  --inset: #10151c;
+  --ink: #f5f2ee;
+  --muted: #bac5d1;
+  --line: #404c5b;
+  --control-line: #8795a7;
+  --accent: #ffb479;
+  --accent-hover: #ffd0ab;
+  --on-accent: #26170d;
+  --panel-hover: #2b3441;
+  --overlay: rgb(8 12 18 / .78);
+  --shade: #0b1017;
+  --dialog-shadow: 0 24px 65px rgb(8 12 18 / .44);
   --surface-radius: .85rem;
   --print-paper: #fff;
   --print-ink: #111;
@@ -34,10 +34,8 @@
   /* One timing system: every effect below names one of these. */
   --motion-fast: 160ms;
   --motion-base: 320ms;
-  --motion-slow: 620ms;
   --ease-out: cubic-bezier(.22, .61, .36, 1);
   --ease-smooth: cubic-bezier(.16, 1, .3, 1);
-  --ease-in-out: cubic-bezier(.4, 0, .2, 1);
   /* Elevation is soft and short: the design stays flat, it just stops being
      hard-edged where a panel sits above the page. */
   --shadow-1: 0 1px 2px rgb(0 0 0 / .18), 0 2px 8px rgb(0 0 0 / .12);
@@ -52,20 +50,20 @@
 
 html[data-theme="light"] {
   color-scheme: light;
-  --bg: #f8f4eb;
-  --panel: #efeadf;
-  --inset: #fffdf7;
-  --ink: #202c26;
-  --muted: #505e55;
-  --line: #cbc7ba;
-  --control-line: #737c6d;
-  --accent: #873a23;
-  --accent-hover: #692c19;
+  --bg: #fbf8f3;
+  --panel: #f2ede6;
+  --inset: #fffdf9;
+  --ink: #23252b;
+  --muted: #4e535c;
+  --line: #ccc2b7;
+  --control-line: #686467;
+  --accent: #873c21;
+  --accent-hover: #6b2d18;
   --on-accent: #fff8ef;
-  --panel-hover: #e6e2d5;
-  --overlay: rgb(29 36 31 / .54);
-  --shade: #e0ded2;
-  --dialog-shadow: 0 24px 65px rgb(29 36 31 / .24);
+  --panel-hover: #eae2d9;
+  --overlay: rgb(35 37 43 / .56);
+  --shade: #d6c9ba;
+  --dialog-shadow: 0 24px 65px rgb(35 37 43 / .24);
 }
 
 
@@ -332,7 +330,7 @@ a { color: inherit; text-underline-offset: .23em; }
 
 /* Homepage: a compact field manual for platform security. */
 body:has(.hero) {
-  background-image: radial-gradient(ellipse at 85% 4%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 35rem);
+  background-image: radial-gradient(ellipse at 85% 4%, color-mix(in srgb, var(--accent) 6%, transparent), transparent 35rem);
 }
 .hero::after { content: ""; position: absolute; bottom: -1px; left: 0; width: 5rem; height: 3px; background: var(--accent); }
 .hero-actions { margin-top: .5rem; }
@@ -363,15 +361,6 @@ body:has(.hero) {
   #skills > div + div { padding: 1.4rem; }
 }
 
-/* ------------------------------------------------------------------- motion
-   Entrance and ambient motion, written in the site's own code. Every value is a
-   token from :root, everything animates transform and opacity only, and the
-   hidden initial state exists only while motion.js is running: a script that
-   fails to load leaves the page as the finished still. */
-
-/* The accent rule under the headline is part of the design, so it is drawn at
-   rest here and only animated under the motion preference below. */
-
 .scroll-progress {
   position: fixed;
   z-index: 3;
@@ -401,8 +390,8 @@ body:has(.hero) {
    rather than only opacity so a hidden control cannot take focus. */
 .to-top {
   position: fixed;
-  right: clamp(var(--space-3), 3vw, var(--space-5));
-  bottom: clamp(var(--space-3), 3vw, var(--space-5));
+  right: max(clamp(var(--space-3), 3vw, var(--space-5)), env(safe-area-inset-right));
+  bottom: max(clamp(var(--space-3), 3vw, var(--space-5)), env(safe-area-inset-bottom));
   z-index: 2;
   display: grid;
   place-items: center;
@@ -440,15 +429,21 @@ body:has(.hero) {
 .guide span[aria-hidden], .tool-panel li a span[aria-hidden] {
   transition: transform var(--motion-fast) var(--ease-out);
 }
-.guide:hover span[aria-hidden], .tool-panel li a:hover span[aria-hidden] { transform: translateX(.3rem); }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .guide:hover span[aria-hidden], .tool-panel li a:hover span[aria-hidden] { transform: translateX(.3rem); }
+}
 .button.primary {
   transition: background-color var(--motion-fast) var(--ease-out),
     transform var(--motion-fast) var(--ease-out),
     box-shadow var(--motion-fast) var(--ease-out);
 }
-.button.primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 .45rem 1rem color-mix(in srgb, var(--accent) 30%, transparent);
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .button.primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 .4rem 1rem color-mix(in srgb, var(--accent) 20%, transparent);
+  }
+
+  .button.primary:active { transform: translateY(0); }
 }
 .text-link {
   background-image: linear-gradient(currentColor, currentColor);
@@ -459,55 +454,19 @@ body:has(.hero) {
 }
 .text-link:hover { background-size: 100% 1px; }
 
-@media (prefers-reduced-motion: no-preference) {
-  html.js [data-reveal] { opacity: 0; transform: translate3d(0, .85rem, 0); }
-  /* If motion.js never runs, the page shows itself anyway after a short wait. */
-  html.js:not(.js-ready) [data-reveal] {
-    animation: reveal-failsafe 1ms linear 2.5s forwards;
+/* Let the accent rule introduce the page while the text stays readable. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .hero::after {
+    transform-origin: left;
+    animation: hero-rule-in var(--motion-base) var(--ease-smooth) both;
   }
-  html.js [data-reveal].is-visible {
-    opacity: 1;
-    transform: none;
-    transition:
-      opacity var(--motion-slow) var(--ease-smooth) var(--reveal-delay, 0ms),
-      transform var(--motion-slow) var(--ease-smooth) var(--reveal-delay, 0ms);
-  }
-
-  /* Stagger, set by the markup where the order matters. */
-  .d1 { --reveal-delay: 70ms; }
-  .d2 { --reveal-delay: 140ms; }
-  .d3 { --reveal-delay: 210ms; }
-  .d4 { --reveal-delay: 280ms; }
-  .guide-list > li:nth-child(2), .tool-grid > *:nth-child(2) { --reveal-delay: 80ms; }
-  .guide-list > li:nth-child(3) { --reveal-delay: 160ms; }
-  .guide-list > li:nth-child(4) { --reveal-delay: 240ms; }
-  .guide-list > li:nth-child(5) { --reveal-delay: 320ms; }
-
-
-  /* Ambient: a terminal caret in the hero's command block and a live status dot.
-     The header mark stays still; a caret blinking in the corner of every page is
-     motion in peripheral vision while someone is reading. */
-  .command pre::after {
-    content: "";
-    display: inline-block;
-    width: .5em;
-    height: 1.05em;
-    margin-left: .15em;
-    vertical-align: -.16em;
-    background: currentColor;
-    animation: caret-blink 1.15s steps(1, end) infinite;
-  }
-  .quickstart-kind::before { animation: status-pulse 2.8s var(--ease-in-out) infinite; }
 }
 
-@keyframes reveal-failsafe { to { opacity: 1; transform: none; } }
-@keyframes caret-blink { 0%, 55% { opacity: 1; } 56%, 100% { opacity: .3; } }
-@keyframes status-pulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: .5; transform: scale(.78); }
+@keyframes hero-rule-in {
+  from { transform: scaleX(.28); }
 }
 
-/* Reduced motion gets the finished still, with no ambient motion and no reveal. */
+/* Keep controls and reading content steady when reduced motion is enabled. */
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
     animation-duration: .001ms !important;
@@ -732,7 +691,6 @@ html:has(#site-search[open]) { overflow: hidden; }
 
 /* Field manual: editorial hierarchy and quiet, ruled surfaces. */
 :root { --serif: Georgia, 'Times New Roman', serif; --shadow-1: none; --shadow-2: none; }
-body:has(.hero) { background-image: none; }
 .wrap { width: min(100% - 4rem, 82rem); }
 .site-header { border-top: 0; background: var(--bg); }
 .header-inner { min-height: 4.25rem; }
@@ -767,12 +725,12 @@ body:has(.hero) { background-image: none; }
 .eyebrow, .hero-copy .eyebrow { margin: 0 0 1.7rem; color: var(--accent); font: 700 .7rem/1.5 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
 .eyebrow span { color: var(--muted); }
 .hero h1 {
-  max-width: 12ch;
-  font: 700 clamp(3.25rem, 5.65vw, 5.75rem)/.98 var(--sans);
-  letter-spacing: -.06em;
+  font: 650 clamp(3rem, 5.1vw, 5.5rem)/1.02 var(--sans);
+  letter-spacing: -.055em;
+  text-wrap: balance;
 }
 .hero h1 em { font-style: normal; }
-.hero-copy > p { max-width: 43ch; margin-block: var(--space-4); font-size: 1.125rem; line-height: 1.55; }
+.hero-copy > p { max-width: 43ch; margin-block: var(--space-4); font-size: 1.125rem; line-height: 1.6; }
 .hero-actions { gap: .5rem 1.25rem; margin: 0; }
 .hero-actions .hero-search { padding: .5rem 1.25rem; border: 0; background: var(--accent); color: var(--on-accent); cursor: pointer; font: 700 1rem var(--sans); }
 .hero-actions .hero-search:hover { background: var(--accent-hover); color: var(--on-accent); }
@@ -784,7 +742,6 @@ body:has(.hero) { background-image: none; }
 .quickstart-kind::before { border-radius: 0; }
 .command { margin-top: 1.75rem; }
 .command pre { font-size: .8rem; line-height: 1.8; }
-.command pre::after { display: none !important; }
 .command-bar { padding: .4rem 1rem; }
 .section { padding-block: clamp(3rem, 5.75vw, 5.25rem); }
 .section h2 { font: 400 clamp(2.4rem, 4vw, 3.75rem)/1.05 var(--serif); letter-spacing: -.045em; }
@@ -838,15 +795,25 @@ body:has(.hero) { background-image: none; }
 }
 @media (max-width: 37rem) {
   .wrap { width: calc(100% - 2rem); }
-  .site-nav { order: 0; margin: 0; flex-wrap: wrap; justify-content: flex-start; gap: 0 1.2rem; }
-  .header-actions { order: 0; }
-  .site-header .site-nav { margin-inline: 0; }
-  .site-nav a { padding-inline: .25rem; white-space: nowrap; font-size: .8rem; }
+  .site-header .site-nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 var(--space-1);
+  }
+  .site-nav a {
+    justify-content: center;
+    padding: .35rem .15rem;
+    font-size: .825rem;
+    line-height: 1.25;
+    text-align: center;
+  }
+  .site-nav a:focus-visible { outline-offset: -2px; }
   .hero { padding-block: var(--space-5); gap: var(--space-4); }
-  .hero h1 { font-size: clamp(2.5rem, 10.75vw, 3.75rem); }
+  .hero h1 { font-size: clamp(2.15rem, 9.7vw, 3.75rem); }
   .hero-copy .eyebrow { margin: 0 0 var(--space-3); }
   .hero-copy > p { margin-block: var(--space-3); font-size: 1rem; }
   .hero-actions { gap: var(--space-1) var(--space-3); }
+  .section h2 { font-size: clamp(1.9rem, 7.3vw, 2.65rem); }
   .quickstart-top { padding: var(--space-2) var(--space-3); }
   .quickstart-body { padding: var(--space-3); }
   .command { margin-top: var(--space-3); }
@@ -867,7 +834,8 @@ body:has(.hero) { background-image: none; }
   .header-inner .brand-mark { width: 1.5rem; }
   .header-actions { column-gap: .25rem; }
   .header-actions #theme-toggle { padding-inline: .45rem; font-size: .875rem; }
-  .site-header .site-nav { column-gap: .35rem; }
+  .hero-actions { width: 100%; }
+  .hero-actions .primary { flex: 1 0 100%; }
 }
 
 @media print {
@@ -940,6 +908,8 @@ body:has(.hero) { background-image: none; }
     color: var(--ink);
     font-weight: 600;
     text-decoration-color: var(--control-line);
+    transition: color var(--motion-fast) var(--ease-out),
+      text-decoration-color var(--motion-fast) var(--ease-out);
   }
 
   .security-steps a:hover,
@@ -950,10 +920,6 @@ body:has(.hero) { background-image: none; }
 }
 
 @media screen and (max-width: 37rem) {
-  .hero h1 {
-    font-size: clamp(2.45rem, 10vw, 3.75rem);
-  }
-
   .security-steps {
     grid-template-columns: minmax(0, 1fr);
     row-gap: 0;

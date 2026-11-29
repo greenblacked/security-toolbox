@@ -89,8 +89,8 @@
 .guide-content { max-width: 74ch; overflow-wrap: anywhere; }
 .guide-content h1, .missing-page h1 {
   font-family: var(--sans);
-  font-weight: 700;
-  font-size: clamp(2.65rem, 4.4vw, 4.25rem);
+  font-weight: 650;
+  font-size: clamp(2.4rem, 4.2vw, 4.25rem);
   line-height: 1.05;
   letter-spacing: -.045em;
   text-wrap: balance;
@@ -99,13 +99,13 @@
   margin-top: clamp(2.5rem, 4vw, 3.5rem);
   padding-top: var(--space-4);
   border-top: 1px solid var(--line);
-  font: 400 2rem/1.2 var(--serif);
+  font: 400 clamp(1.65rem, 3vw, 2.2rem)/1.2 var(--serif);
   letter-spacing: -.035em;
 }
 .guide-content h3 { margin-top: var(--space-5); font-size: 1.15rem; }
 .guide-content :is(h1, h2, h3)[id] { scroll-margin-block-start: var(--space-4); }
 .guide-content :is(h2, h3):target { color: var(--accent); }
-.guide-content > p:first-of-type { max-width: 62ch; font-size: 1.13rem; }
+.guide-content > p:first-of-type { max-width: 62ch; font-size: 1.13rem; line-height: 1.65; }
 .guide-content :where(p, ul, ol, pre, table, blockquote) { margin-top: var(--space-3); }
 .guide-content ul, .guide-content ol { padding-inline-start: var(--space-4); }
 .guide-content li + li { margin-top: var(--space-1); }
@@ -285,12 +285,13 @@
   .guide-layout { display: block; padding-block: var(--space-5) var(--space-6); }
   .guide-sidebar { display: none; }
   .guide-menu { display: block; margin-bottom: var(--space-3); border-block: 1px solid var(--line); }
-  .guide-content h1 { font-size: clamp(2.6rem, 10vw, 3.5rem); }
+  .guide-content h1 { font-size: clamp(2rem, 7.4vw, 3.5rem); }
   .breadcrumb { margin-bottom: var(--space-3); }
 }
 
 @media (max-width: 37rem) {
   .guide-layout { width: calc(100% - 2rem); }
+  .guide-content > p:first-of-type { font-size: 1.0625rem; }
 }
 
 /* Let the document scroll long navigation lists on short screens. */
