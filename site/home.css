@@ -889,69 +889,109 @@ html:has(#site-search[open]) { overflow: hidden; }
   h1, h2, h3 { break-after: avoid; }
 }
 
+/* The workflow is a numbered route. The same accent marks its stops and guide links. */
 @media screen {
+  .hero h1 em {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-style: italic;
+    letter-spacing: -.045em;
+  }
   .hero .quickstart {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border: 1px solid var(--control-line);
     border-radius: var(--surface-radius);
-    border-block-start: 2px solid var(--accent);
     background: var(--panel);
   }
-
-  .hero .quickstart-body {
-    padding: clamp(1rem, 2.5vw, 2rem);
+  .hero .quickstart::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    inset: 0;
+    background:
+      repeating-radial-gradient(circle at 100% 0%, transparent 0 23px,
+        color-mix(in srgb, var(--accent) 24%, transparent) 23px 24px);
+    mask-image: linear-gradient(225deg, black, transparent 53%);
   }
-
-  .hero .quickstart h2 {
-    font-size: clamp(1.75rem, 3vw, 2.65rem);
-  }
-
+  .hero .quickstart-body { padding: clamp(1rem, 3vw, 2rem); }
+  .hero .quickstart h2 { max-width: 12ch; line-height: 1; }
   .security-steps {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: .5rem .75rem;
-    margin: var(--space-4) 0 0;
-    padding-inline-start: 0;
+    list-style: none;
+    counter-reset: step;
+    margin: var(--space-3) 0 0;
+    padding: 0;
   }
-
-  .security-steps li {
-    min-width: 0;
-    margin-inline-start: 2.4rem;
-    padding-inline-start: .15rem;
-    border-block-end: 1px solid var(--line);
+  .security-steps li { position: relative; counter-increment: step; }
+  .security-steps li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    inset: calc(50% + .8rem) auto auto .85rem;
+    height: calc(100% - 1.6rem);
+    border-inline-start: 1px solid var(--control-line);
+    pointer-events: none;
   }
-
-  .security-steps li::marker {
-    content: counter(list-item, decimal-leading-zero) "  ";
-    color: var(--accent);
-    font: 600 .8rem var(--mono);
-  }
-
   .security-steps a {
     display: flex;
     align-items: center;
-    min-height: 3.35rem;
-    padding-block: .35rem;
+    gap: .8rem;
+    min-height: var(--target);
     color: var(--ink);
     font-weight: 600;
-    text-decoration-color: var(--control-line);
-    transition: color var(--motion-fast) var(--ease-out),
-      text-decoration-color var(--motion-fast) var(--ease-out);
+    text-decoration: none;
   }
-
-  .security-steps a:hover,
-  .security-steps a:focus-visible {
+  .security-steps a::before {
+    content: counter(step, decimal-leading-zero);
+    display: grid;
+    flex: none;
+    place-items: center;
+    box-sizing: border-box;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 1px solid var(--control-line);
+    border-radius: 50%;
     color: var(--accent);
-    text-decoration-color: currentColor;
+    background: var(--panel);
+    font: 600 .72rem var(--mono);
+  }
+  .security-steps a:is(:hover, :focus-visible) { color: var(--accent); }
+  .security-steps a:is(:hover, :focus-visible)::before {
+    color: var(--on-accent);
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  #guides .guide-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1px;
+    padding: 1px;
+    border: 0;
+    background: var(--line);
+  }
+  #guides .guide {
+    height: 100%;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: start;
+    gap: .4rem 1rem;
+    padding: clamp(1rem, 2vw, 1.5rem);
+    border: 0;
+    background: var(--panel);
+  }
+  #guides .guide h3 { grid-column: 1; grid-row: 1; }
+  #guides .guide p { grid-column: 1 / -1; grid-row: 2; }
+  #guides .guide span { grid-column: 2; grid-row: 1; }
+  #guides .guide:is(:hover, :focus-visible) {
+    background: var(--panel-hover);
+    box-shadow: inset 3px 0 var(--accent);
   }
 }
-
-@media screen and (max-width: 37rem) {
-  .security-steps {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 0;
-    margin-block-start: var(--space-2);
-  }
-
-  .security-steps a {
-    min-height: var(--target);
+@media screen and (prefers-reduced-motion: no-preference) {
+  .security-steps a::before { transition: background-color .18s, color .18s; }
+  .hero .quickstart::before { animation: contour-arrival .8s ease-out both; }
+  @keyframes contour-arrival {
+    from { opacity: 0; transform: translate(1rem, -1rem); }
+    to { opacity: 1; transform: none; }
   }
 }
