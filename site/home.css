@@ -34,10 +34,8 @@
   /* One timing system: every effect below names one of these. */
   --motion-fast: 160ms;
   --motion-base: 320ms;
-  --motion-slow: 620ms;
   --ease-out: cubic-bezier(.22, .61, .36, 1);
   --ease-smooth: cubic-bezier(.16, 1, .3, 1);
-  --ease-in-out: cubic-bezier(.4, 0, .2, 1);
   /* Elevation is soft and short: the design stays flat, it just stops being
      hard-edged where a panel sits above the page. */
   --shadow-1: 0 1px 2px rgb(0 0 0 / .18), 0 2px 8px rgb(0 0 0 / .12);
@@ -332,7 +330,7 @@ a { color: inherit; text-underline-offset: .23em; }
 
 /* Homepage: a compact field manual for platform security. */
 body:has(.hero) {
-  background-image: radial-gradient(ellipse at 85% 4%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 35rem);
+  background-image: radial-gradient(ellipse at 85% 4%, color-mix(in srgb, var(--accent) 6%, transparent), transparent 35rem);
 }
 .hero::after { content: ""; position: absolute; bottom: -1px; left: 0; width: 5rem; height: 3px; background: var(--accent); }
 .hero-actions { margin-top: .5rem; }
@@ -362,15 +360,6 @@ body:has(.hero) {
   .tool-panel li a { padding: 1.1rem 1.2rem; }
   #skills > div + div { padding: 1.4rem; }
 }
-
-/* ------------------------------------------------------------------- motion
-   Entrance and ambient motion, written in the site's own code. Every value is a
-   token from :root, everything animates transform and opacity only, and the
-   hidden initial state exists only while motion.js is running: a script that
-   fails to load leaves the page as the finished still. */
-
-/* The accent rule under the headline is part of the design, so it is drawn at
-   rest here and only animated under the motion preference below. */
 
 .scroll-progress {
   position: fixed;
@@ -446,9 +435,13 @@ body:has(.hero) {
     transform var(--motion-fast) var(--ease-out),
     box-shadow var(--motion-fast) var(--ease-out);
 }
-.button.primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 .45rem 1rem color-mix(in srgb, var(--accent) 30%, transparent);
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .button.primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 .4rem 1rem color-mix(in srgb, var(--accent) 20%, transparent);
+  }
+
+  .button.primary:active { transform: translateY(0); }
 }
 .text-link {
   background-image: linear-gradient(currentColor, currentColor);
@@ -459,55 +452,19 @@ body:has(.hero) {
 }
 .text-link:hover { background-size: 100% 1px; }
 
-@media (prefers-reduced-motion: no-preference) {
-  html.js [data-reveal] { opacity: 0; transform: translate3d(0, .85rem, 0); }
-  /* If motion.js never runs, the page shows itself anyway after a short wait. */
-  html.js:not(.js-ready) [data-reveal] {
-    animation: reveal-failsafe 1ms linear 2.5s forwards;
+/* Let the accent rule introduce the page while the text stays readable. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .hero::after {
+    transform-origin: left;
+    animation: hero-rule-in var(--motion-base) var(--ease-smooth) both;
   }
-  html.js [data-reveal].is-visible {
-    opacity: 1;
-    transform: none;
-    transition:
-      opacity var(--motion-slow) var(--ease-smooth) var(--reveal-delay, 0ms),
-      transform var(--motion-slow) var(--ease-smooth) var(--reveal-delay, 0ms);
-  }
-
-  /* Stagger, set by the markup where the order matters. */
-  .d1 { --reveal-delay: 70ms; }
-  .d2 { --reveal-delay: 140ms; }
-  .d3 { --reveal-delay: 210ms; }
-  .d4 { --reveal-delay: 280ms; }
-  .guide-list > li:nth-child(2), .tool-grid > *:nth-child(2) { --reveal-delay: 80ms; }
-  .guide-list > li:nth-child(3) { --reveal-delay: 160ms; }
-  .guide-list > li:nth-child(4) { --reveal-delay: 240ms; }
-  .guide-list > li:nth-child(5) { --reveal-delay: 320ms; }
-
-
-  /* Ambient: a terminal caret in the hero's command block and a live status dot.
-     The header mark stays still; a caret blinking in the corner of every page is
-     motion in peripheral vision while someone is reading. */
-  .command pre::after {
-    content: "";
-    display: inline-block;
-    width: .5em;
-    height: 1.05em;
-    margin-left: .15em;
-    vertical-align: -.16em;
-    background: currentColor;
-    animation: caret-blink 1.15s steps(1, end) infinite;
-  }
-  .quickstart-kind::before { animation: status-pulse 2.8s var(--ease-in-out) infinite; }
 }
 
-@keyframes reveal-failsafe { to { opacity: 1; transform: none; } }
-@keyframes caret-blink { 0%, 55% { opacity: 1; } 56%, 100% { opacity: .3; } }
-@keyframes status-pulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: .5; transform: scale(.78); }
+@keyframes hero-rule-in {
+  from { transform: scaleX(.28); }
 }
 
-/* Reduced motion gets the finished still, with no ambient motion and no reveal. */
+/* Keep controls and reading content steady when reduced motion is enabled. */
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
     animation-duration: .001ms !important;
@@ -732,7 +689,6 @@ html:has(#site-search[open]) { overflow: hidden; }
 
 /* Field manual: editorial hierarchy and quiet, ruled surfaces. */
 :root { --serif: Georgia, 'Times New Roman', serif; --shadow-1: none; --shadow-2: none; }
-body:has(.hero) { background-image: none; }
 .wrap { width: min(100% - 4rem, 82rem); }
 .site-header { border-top: 0; background: var(--bg); }
 .header-inner { min-height: 4.25rem; }
@@ -767,12 +723,12 @@ body:has(.hero) { background-image: none; }
 .eyebrow, .hero-copy .eyebrow { margin: 0 0 1.7rem; color: var(--accent); font: 700 .7rem/1.5 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
 .eyebrow span { color: var(--muted); }
 .hero h1 {
-  max-width: 12ch;
-  font: 700 clamp(3.25rem, 5.65vw, 5.75rem)/.98 var(--sans);
-  letter-spacing: -.06em;
+  font: 650 clamp(3rem, 5.1vw, 5.5rem)/1.02 var(--sans);
+  letter-spacing: -.055em;
+  text-wrap: balance;
 }
 .hero h1 em { font-style: normal; }
-.hero-copy > p { max-width: 43ch; margin-block: var(--space-4); font-size: 1.125rem; line-height: 1.55; }
+.hero-copy > p { max-width: 43ch; margin-block: var(--space-4); font-size: 1.125rem; line-height: 1.6; }
 .hero-actions { gap: .5rem 1.25rem; margin: 0; }
 .hero-actions .hero-search { padding: .5rem 1.25rem; border: 0; background: var(--accent); color: var(--on-accent); cursor: pointer; font: 700 1rem var(--sans); }
 .hero-actions .hero-search:hover { background: var(--accent-hover); color: var(--on-accent); }
@@ -784,7 +740,6 @@ body:has(.hero) { background-image: none; }
 .quickstart-kind::before { border-radius: 0; }
 .command { margin-top: 1.75rem; }
 .command pre { font-size: .8rem; line-height: 1.8; }
-.command pre::after { display: none !important; }
 .command-bar { padding: .4rem 1rem; }
 .section { padding-block: clamp(3rem, 5.75vw, 5.25rem); }
 .section h2 { font: 400 clamp(2.4rem, 4vw, 3.75rem)/1.05 var(--serif); letter-spacing: -.045em; }
@@ -940,6 +895,8 @@ body:has(.hero) { background-image: none; }
     color: var(--ink);
     font-weight: 600;
     text-decoration-color: var(--control-line);
+    transition: color var(--motion-fast) var(--ease-out),
+      text-decoration-color var(--motion-fast) var(--ease-out);
   }
 
   .security-steps a:hover,
