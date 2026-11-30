@@ -145,14 +145,44 @@ const references = skills.flatMap(skill => {
   });
 });
 
+// Use short task descriptions in the directory. The source procedure supplies
+// its own scope and details on the page readers open.
+const skillCatalog = {
+  'Review changes and access': {
+    'access-review': 'Use permission telemetry to review grants and test reductions in audit mode.',
+    'dependency-triage': 'Prioritise dependency alerts by reachability, urgency, and the available fix.',
+    'iac-review': 'Review Terraform and OpenTofu plans for blast radius, replacements, drift, and policy findings.',
+    'security-review': 'Review a code change for security defects and report findings with evidence and fixes.',
+    'threat-model': 'Map data flows and trust boundaries, then decide which threats need mitigation.',
+  },
+  'Harden systems and credentials': {
+    'certificate-automation': 'Inventory certificates, automate renewal, and verify what endpoints serve.',
+    'host-hardening': 'Audit a Linux or Unix host against a baseline and verify changes on a canary.',
+    'image-hardening': 'Build or audit container images for minimal privileges, pinned inputs, and verifiable provenance.',
+    'secret-rotation': 'Rotate or revoke credentials and verify consumer adoption before removing the old credential.',
+  },
+  'Detect and respond': {
+    'compromise-evidence-preservation': 'Capture and verify evidence from a suspected compromise while preserving chain of custody.',
+    'detection-engineering': 'Write detection rules, test them against representative events, and measure alert volume.',
+  },
+};
+const catalogued = new Set(Object.values(skillCatalog).flatMap(group => Object.keys(group)));
+const skillGroups = [
+  ...Object.entries(skillCatalog).map(([heading, descriptions]) => [
+    heading,
+    skills.filter(skill => Object.hasOwn(descriptions, skill.name))
+      .map(skill => ({...skill, summary: descriptions[skill.name]})),
+  ]),
+  ['Additional procedures', skills.filter(skill => !catalogued.has(skill.name))],
+];
 const skillsIndex = [
   '# Security skills',
-  '',
-  'Defensive review procedures adapted from the Security plugin. Each page is the full procedure,',
-  'with its reference files, rather than a summary.',
-  '',
-  ...skills.map(skill => `- [${skill.label}](${skill.url}): ${skill.summary}`),
-].join('\n');
+  'Choose a defensive procedure for your task. Each skill includes the full workflow and any supporting reference files.',
+  ...skillGroups.filter(([, items]) => items.length).flatMap(([heading, items]) => [
+    `## ${heading}`,
+    items.map(skill => `- [**${skill.label}**  \n  ${skill.summary}](${skill.url})`).join('\n'),
+  ]),
+].join('\n\n');
 
 add('skills', 'Security skills', null, '/skills/', {markdown: skillsIndex});
 for (const skill of skills) {
@@ -306,6 +336,7 @@ for (const page of pages) {
   const ids = new Map();
   const toc = [];
   for (let i = 0; i < tokens.length; i++) {
+    if (page.url === '/skills/' && tokens[i].type === 'bullet_list_open') tokens[i].attrSet('role', 'list');
     if (tokens[i].type !== 'heading_open') continue;
     const text = inlineText(tokens[i + 1]).replace(/[`*_]/g, '');
     const base = text.toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, '').trim().replace(/\s+/g, '-') || 'section';
@@ -407,6 +438,10 @@ for (const page of pages) {
     : '';
   const guideTools = `<div class="guide-tools">${guideJump}<button type="button" class="repo-link guide-search" data-search-open aria-haspopup="dialog" hidden>Search</button></div>`;
   const articleContent = content.replace('</h1>', () => `</h1>${guideTools}`);
+  const articleClass = page.url === '/labs/' ? ' lab-catalog'
+    : page.url === '/skills/' ? ' skill-catalog'
+    : page.group === 'skills' ? ' skill-procedure'
+    : '';
 
   const structuredData = JSON.stringify({
     '@context': 'https://schema.org',
@@ -458,7 +493,7 @@ for (const page of pages) {
     <details class="guide-menu"><summary>Guide navigation</summary><nav aria-label="Guide navigation"><ul class="nav-groups">${nav}</ul></nav></details>
     <main id="main" tabindex="-1">
       <nav class="breadcrumb" aria-label="Breadcrumb"><ol>${crumbs.join('')}</ol></nav>
-      <article class="guide-content${page.url === '/labs/' ? ' lab-catalog' : ''}" data-reveal>${articleContent}${referenceList}</article>
+      <article class="guide-content${articleClass}" data-reveal>${articleContent}${referenceList}</article>
       ${footer}
       <a class="guide-top-link" href="#top">Back to top ↑</a>
       ${pager}
