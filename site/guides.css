@@ -312,7 +312,7 @@
 }
 
 @media screen and (max-width: 70rem) and (min-height: 31rem) {
-  .guide-jump {
+  .guide-tools {
     position: sticky;
     z-index: 2;
     top: max(var(--space-1), env(safe-area-inset-top));
@@ -339,4 +339,14 @@
   .guide-content pre { border-color: var(--print-rule); background: var(--print-inset); white-space: pre-wrap; }
   .guide-content :is(th, :not(pre) > code), .reference-list { background: transparent; }
   .code-toolbar { display: none; }
+}
+
+.guide-tools, .guide-top-link { display: none; }
+@media screen and (max-width: 70rem) {
+  .guide-tools { display: flex; align-items: start; gap: .25rem; margin-block: var(--space-4); background: var(--bg); }
+  .guide-tools .guide-jump { flex: 1; min-width: 0; margin: 0; }
+  .guide-tools:has(.guide-search[hidden]):not(:has(details)) { display: none; }
+  .guide-search { min-height: var(--target); padding-inline: .75rem; }
+  body:has(.guide-layout) :is(.search-floating, .to-top) { display: none; }
+  .guide-top-link { display: inline-flex; align-items: center; min-height: var(--target); color: var(--accent); }
 }
