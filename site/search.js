@@ -59,6 +59,7 @@
   let returnFocus;
 
   const words = text => text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  const wholeWords = text => ` ${words(text).join(' ')} `;
 
   function countHits(text, term) {
     let hits = 0;
@@ -74,7 +75,7 @@
 
   // Title hits outrank heading hits, which outrank body hits. Every term must
   // match somewhere, so adding a word narrows rather than widens the result set.
-  function score({title, body, headings}, terms, phrase) {
+  function score({title, body, headings}, terms) {
     let total = 0;
     for (const term of terms) {
       let best = 0;
@@ -89,12 +90,12 @@
       }
       total += best;
     }
-    return total + (phrase && headings.some(heading => heading.includes(phrase)) ? 5 : 0);
+    return total;
   }
 
   // Match as many terms as possible in the linked section. Heading matches
   // break ties so incidental mentions do not outrank a step's own topic.
-  function excerpt(doc, terms) {
+  function excerpt(doc, terms, phrase) {
     const title = doc.title.toLowerCase();
     if (doc.summary && terms.every(term => title.includes(term))) {
       return {text: doc.summary, section: null};
@@ -107,7 +108,8 @@
       const body = section.text.toLowerCase();
       const hits = terms.filter(term => heading.includes(term) || body.includes(term)).length;
       const headingHits = terms.filter(term => heading.includes(term)).length;
-      const sectionScore = hits * (terms.length + 1) + headingHits;
+      const phraseHit = phrase && wholeWords(heading).includes(phrase);
+      const sectionScore = hits * (terms.length + 1) + headingHits + Number(phraseHit);
       if (sectionScore <= bestScore) continue;
       best = section;
       bestScore = sectionScore;
@@ -141,8 +143,8 @@
     return fragment;
   }
 
-  function render(entries, terms, query, remembered) {
-    currentResults = {entries, terms};
+  function render(entries, terms, phrase, query, remembered) {
+    currentResults = {entries, terms, phrase};
     rendered = 0;
     if (!entries.length) {
       status.textContent = `No resources match "${query}". Try fewer words.`;
@@ -161,7 +163,7 @@
   }
 
   function appendResults(amount) {
-    const {entries, terms} = currentResults;
+    const {entries, terms, phrase} = currentResults;
     const fragment = document.createDocumentFragment();
     // words() only yields letters and numbers, which are literal regex matches.
     const pattern = new RegExp(`(${terms.join('|')})`, 'gi');
@@ -169,7 +171,7 @@
     for (const entry of batch) {
       const item = document.createElement('li');
       const link = document.createElement('a');
-      const {text, section} = excerpt(entry.doc, terms);
+      const {text, section} = excerpt(entry.doc, terms, phrase);
       link.href = entry.doc.location + (section && section.id ? '#' + section.id : '');
       if (entry.doc.category) {
         const category = document.createElement('span');
@@ -220,6 +222,7 @@
         title: doc.title.toLowerCase(),
         body: [doc.text, ...(doc.sections || []).map(section => section.text)].join(' ').toLowerCase(),
         headings: (doc.sections || []).map(section => section.title.toLowerCase()),
+        headingPhrases: (doc.sections || []).map(section => wholeWords(section.title)),
       })))
       .catch(error => {
         indexRequest = undefined;
@@ -232,7 +235,7 @@
     const version = ++searchVersion;
     const query = input.value.trim();
     const terms = words(query);
-    const phrase = terms.length > 1 ? terms.join(' ') : '';
+    const phrase = terms.length > 1 ? ` ${terms.join(' ')} ` : '';
     results.replaceChildren();
     scroller.scrollTop = 0;
     more.hidden = true;
@@ -250,11 +253,20 @@
     try {
       const index = await loadIndex();
       if (!dialog.open || version !== searchVersion || input.value.trim() !== query) return;
+      // A title covering the query or a heading containing the whole phrase
+      // outranks terms scattered across unrelated parts of a page.
       const entries = index
-        .map(entry => ({doc: entry.doc, score: score(entry, terms, phrase)}))
+        .map(entry => ({
+          doc: entry.doc,
+          score: score(entry, terms),
+          titleMatch: terms.every(term => entry.title.includes(term)),
+          headingMatch: Boolean(phrase && entry.headingPhrases.some(heading => heading.includes(phrase))),
+        }))
         .filter(entry => entry.score > 0)
-        .sort((a, b) => b.score - a.score || a.doc.title.localeCompare(b.doc.title));
-      render(entries, terms, query, remembered);
+        .sort((a, b) => Number(b.titleMatch) - Number(a.titleMatch)
+          || Number(b.headingMatch) - Number(a.headingMatch)
+          || b.score - a.score || a.doc.title.localeCompare(b.doc.title));
+      render(entries, terms, phrase, query, remembered);
       if (fromExample && document.activeElement === closeButton) {
         (results.querySelector('a') || browse).focus();
       }
@@ -400,7 +412,8 @@
 
   // pageshow also runs when the browser restores the page from its back cache.
   addEventListener('pageshow', restoreSearch);
-  addEventListener('popstate', restoreSearch);
+  // Let native fragment navigation finish restoring focus before reopening.
+  addEventListener('popstate', () => setTimeout(restoreSearch, 0));
 
   const url = new URL(location.href);
   const initial = url.pathname === '/' && url.searchParams.get('q');
