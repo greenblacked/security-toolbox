@@ -405,7 +405,8 @@ for (const page of pages) {
   const guideJump = toc.length
     ? `<details class="guide-jump"><summary>On this page<span class="guide-jump-section" hidden></span></summary><nav aria-label="On this page"><ul>${tocList}</ul></nav></details>`
     : '';
-  const articleContent = guideJump ? content.replace('</h1>', () => `</h1>${guideJump}`) : content;
+  const guideTools = `<div class="guide-tools">${guideJump}<button type="button" class="repo-link guide-search" data-search-open aria-haspopup="dialog" hidden>Search</button></div>`;
+  const articleContent = content.replace('</h1>', () => `</h1>${guideTools}`);
 
   const structuredData = JSON.stringify({
     '@context': 'https://schema.org',
@@ -441,7 +442,7 @@ for (const page of pages) {
   ${toc.length || env.tables ? '<script src="/guide-navigation.js" defer></script>' : ''}
   <script type="application/ld+json">${structuredData}</script>
 </head>
-<body>
+<body id="top">
   <div class="scroll-progress" aria-hidden="true"><span></span></div>
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-header"><div class="wrap header-inner">
@@ -459,6 +460,7 @@ for (const page of pages) {
       <nav class="breadcrumb" aria-label="Breadcrumb"><ol>${crumbs.join('')}</ol></nav>
       <article class="guide-content${page.url === '/labs/' ? ' lab-catalog' : ''}" data-reveal>${articleContent}${referenceList}</article>
       ${footer}
+      <a class="guide-top-link" href="#top">Back to top ↑</a>
       ${pager}
     </main>
     ${toc.length ? `<aside class="guide-toc"><nav aria-label="On this page"><strong>On this page</strong><ul>${tocList}</ul></nav></aside>` : ''}

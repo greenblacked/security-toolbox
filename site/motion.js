@@ -3,6 +3,45 @@
   const root = document.documentElement;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+  const nav = document.querySelector('.site-nav');
+  const actions = document.querySelector('.header-actions');
+  if (nav && actions) {
+    const compact = matchMedia('(max-width: 37rem)');
+    const theme = actions.querySelector('#theme-toggle');
+    const menu = document.createElement('button');
+    menu.type = 'button';
+    menu.className = 'repo-link menu-toggle';
+    menu.textContent = 'Menu';
+    nav.id = 'main-navigation';
+    menu.setAttribute('aria-controls', nav.id);
+    actions.append(menu);
+
+    function showMenu(open) {
+      nav.hidden = compact.matches && !open;
+      menu.setAttribute('aria-expanded', String(open));
+    }
+    function resizeMenu() {
+      const focused = document.activeElement;
+      menu.hidden = !compact.matches;
+      if (theme) (compact.matches ? nav : actions).append(theme);
+      showMenu(false);
+      if (compact.matches && nav.contains(focused)) menu.focus();
+      else if (!compact.matches && focused === menu) nav.querySelector('a')?.focus();
+    }
+    menu.addEventListener('click', () => showMenu(nav.hidden));
+    nav.parentElement.addEventListener('keydown', event => {
+      if (compact.matches && !nav.hidden && event.key === 'Escape') {
+        showMenu(false);
+        menu.focus();
+      }
+    });
+    nav.addEventListener('click', event => {
+      if (compact.matches && event.target.closest('a')) showMenu(false);
+    });
+    compact.addEventListener('change', resizeMenu);
+    resizeMenu();
+  }
+
   // Back to top. Hidden with visibility rather than opacity alone, so it is not
   // in the tab order until it is on screen, and it returns focus to the main
   // landmark instead of leaving it on a button that has just disappeared.
