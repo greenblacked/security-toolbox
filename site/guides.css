@@ -50,7 +50,7 @@
 .guide-sidebar a, .guide-toc a, .guide-jump a, .guide-menu a, .nav-group-label {
   transition: color var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out);
 }
-.guide-sidebar :is(a, summary):focus-visible, .guide-toc a:focus-visible { outline-offset: -2px; }
+:is(.guide-sidebar, .guide-toc) :is(a, summary):focus-visible { outline-offset: -2px; }
 :is(.guide-sidebar, .guide-menu) a[aria-current] { color: var(--accent); background: var(--panel); font-weight: 700; text-decoration: underline; text-underline-offset: .25em; }
 .guide-menu { display: none; }
 .guide-jump {
@@ -82,6 +82,20 @@
   text-underline-offset: .25em;
 }
 .guide-jump li { border-top: 1px solid var(--line); }
+.guide-workflow > summary {
+  min-height: var(--target);
+  align-content: center;
+  padding: var(--space-1) var(--space-2);
+  color: var(--muted);
+  cursor: pointer;
+}
+.guide-workflow > summary:is(:hover, :focus-visible),
+.guide-workflow:has(a[aria-current]) > summary { color: var(--accent); }
+.guide-workflow > summary:hover { background: var(--panel); }
+:is(.guide-toc, .guide-content .guide-jump) .guide-workflow-links {
+  margin-inline-start: var(--space-2);
+  border-inline-start: 1px solid var(--line);
+}
 .guide-toc { border-inline-start: 1px solid var(--line); }
 .guide-toc strong { display: block; padding: var(--space-2); }
 .nav-group-label, .guide-toc strong {
@@ -90,7 +104,7 @@
   letter-spacing: .09em;
   font: 700 .75rem/1.4 var(--sans);
 }
-.guide-sidebar a, .guide-toc a, .guide-menu a { font-size: .88rem; line-height: 1.4; }
+.guide-sidebar a, .guide-toc :is(a, summary), .guide-menu a { font-size: .88rem; line-height: 1.4; }
 .guide-sidebar .nav-group + .nav-group { margin-top: 0; }
 .guide-sidebar .nav-group [open] > summary { border-bottom: 0; }
 .guide-sidebar .nav-group [open] > ul { margin-block-end: var(--space-1); }
@@ -249,25 +263,15 @@
 }
 .page-nav-link:hover { color: var(--accent-hover); text-decoration: underline; }
 
-.reference-list {
-  margin-top: var(--space-5);
+.skill-procedure > .reference-list {
+  list-style: none;
   padding: var(--space-3);
   border: 1px solid var(--line);
-  border-left: .3rem solid var(--accent);
+  border-inline-start: .2rem solid var(--accent);
+  border-radius: var(--radius);
   background: var(--panel);
 }
-.reference-list h2 {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  color: var(--accent);
-  font: 600 .75rem/1.4 var(--mono);
-  letter-spacing: .09em;
-  text-transform: uppercase;
-}
-.reference-list ul { margin: var(--space-1) 0 0; padding: 0; list-style: none; }
-.reference-list li + li { margin-top: 0; }
-.reference-list a { display: inline-flex; align-items: center; min-height: var(--target); color: var(--accent); }
+.reference-list li + li { margin-block-start: var(--space-2); }
 
 .lab-catalog > ul {
   display: grid;
@@ -340,7 +344,6 @@
 .skill-procedure > h2 { padding-block-start: var(--space-3); }
 .skill-procedure > h3 { font-size: 1.25rem; line-height: 1.35; }
 .skill-procedure > :is(ol, ul) > li::marker { color: var(--accent); font-weight: 700; }
-.skill-procedure .reference-list { border-radius: var(--radius); }
 
 @media (max-width: 70rem) {
   .guide-layout { grid-template-columns: minmax(10.5rem, 12rem) minmax(0, 1fr); }

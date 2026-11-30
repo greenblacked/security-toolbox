@@ -74,7 +74,7 @@
 
   // Title hits outrank heading hits, which outrank body hits. Every term must
   // match somewhere, so adding a word narrows rather than widens the result set.
-  function score({title, body, headings}, terms) {
+  function score({title, body, headings}, terms, phrase) {
     let total = 0;
     for (const term of terms) {
       let best = 0;
@@ -89,11 +89,11 @@
       }
       total += best;
     }
-    return total;
+    return total + (phrase && headings.some(heading => heading.includes(phrase)) ? 5 : 0);
   }
 
-  // Prefer the section that mentions the most terms, so the deep link and the
-  // snippet point at the same place.
+  // Match as many terms as possible in the linked section. Heading matches
+  // break ties so incidental mentions do not outrank a step's own topic.
   function excerpt(doc, terms) {
     const title = doc.title.toLowerCase();
     if (doc.summary && terms.every(term => title.includes(term))) {
@@ -101,14 +101,16 @@
     }
     const sections = doc.sections || [];
     let best = null;
-    let bestHits = 0;
+    let bestScore = 0;
     for (const section of sections) {
-      const content = (section.title + ' ' + section.text).toLowerCase();
-      const hits = terms.filter(term => content.includes(term)).length;
-      if (hits <= bestHits) continue;
+      const heading = section.title.toLowerCase();
+      const body = section.text.toLowerCase();
+      const hits = terms.filter(term => heading.includes(term) || body.includes(term)).length;
+      const headingHits = terms.filter(term => heading.includes(term)).length;
+      const sectionScore = hits * (terms.length + 1) + headingHits;
+      if (sectionScore <= bestScore) continue;
       best = section;
-      bestHits = hits;
-      if (hits === terms.length) break;
+      bestScore = sectionScore;
     }
     const text = best ? best.text : doc.text || doc.summary;
     const lower = text.toLowerCase();
@@ -230,6 +232,7 @@
     const version = ++searchVersion;
     const query = input.value.trim();
     const terms = words(query);
+    const phrase = terms.length > 1 ? terms.join(' ') : '';
     results.replaceChildren();
     scroller.scrollTop = 0;
     more.hidden = true;
@@ -248,7 +251,7 @@
       const index = await loadIndex();
       if (!dialog.open || version !== searchVersion || input.value.trim() !== query) return;
       const entries = index
-        .map(entry => ({doc: entry.doc, score: score(entry, terms)}))
+        .map(entry => ({doc: entry.doc, score: score(entry, terms, phrase)}))
         .filter(entry => entry.score > 0)
         .sort((a, b) => b.score - a.score || a.doc.title.localeCompare(b.doc.title));
       render(entries, terms, query, remembered);
@@ -351,14 +354,14 @@
   });
   results.addEventListener('click', event => {
     const link = event.target.closest('a');
-    if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    // A same-page anchor jump keeps its native history behavior.
-    if (link.pathname !== location.pathname) {
+    if (!link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (link.href !== location.href) {
       history.replaceState({...history.state, toolboxSearch: {
         query: input.value, count: rendered, scroll: scroller.scrollTop,
         dialogScroll: dialog.scrollTop, target: link.pathname + link.hash,
       }}, '');
     }
+    returnFocus = null;
     dialog.close();
   });
   dialog.addEventListener('keydown', event => {
@@ -397,6 +400,7 @@
 
   // pageshow also runs when the browser restores the page from its back cache.
   addEventListener('pageshow', restoreSearch);
+  addEventListener('popstate', restoreSearch);
 
   const url = new URL(location.href);
   const initial = url.pathname === '/' && url.searchParams.get('q');
