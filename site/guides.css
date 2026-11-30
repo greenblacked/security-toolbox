@@ -292,6 +292,56 @@
 }
 .lab-catalog > ul > li + li { margin-block-start: 0; }
 
+.skill-catalog { max-width: none; }
+.skill-catalog > h2 { margin-block-start: clamp(1.75rem, 3vw, 2.75rem); }
+.skill-catalog > ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin-block-end: 0;
+  padding: 0;
+  list-style: none;
+}
+.skill-catalog > ul > li { margin: 0; }
+.skill-catalog > ul a {
+  display: block;
+  min-height: var(--target);
+  height: 100%;
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--muted);
+  font-size: .9375rem;
+  text-decoration: none;
+}
+.skill-catalog > ul strong {
+  display: block;
+  margin-block-end: .3rem;
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.3;
+  text-decoration: underline;
+  text-underline-offset: .23em;
+}
+.skill-catalog > ul br { display: none; }
+.skill-catalog > ul a:is(:hover, :focus-visible) { background: var(--panel-hover); }
+.skill-catalog > ul a:is(:hover, :focus-visible) strong { color: var(--accent); }
+.skill-catalog > ul a:focus-visible { outline-offset: -3px; }
+
+.skill-procedure > p:first-of-type {
+  max-width: none;
+  margin-block-start: var(--space-4);
+  padding: clamp(1rem, 2vw, 1.5rem);
+  border-inline-start: .2rem solid var(--accent);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: var(--panel);
+}
+.skill-procedure > h2 { padding-block-start: var(--space-3); }
+.skill-procedure > h3 { font-size: 1.25rem; line-height: 1.35; }
+.skill-procedure > :is(ol, ul) > li::marker { color: var(--accent); font-weight: 700; }
+.skill-procedure .reference-list { border-radius: var(--radius); }
+
 @media (max-width: 70rem) {
   .guide-layout { grid-template-columns: minmax(10.5rem, 12rem) minmax(0, 1fr); }
   .guide-toc { display: none; }
@@ -309,6 +359,7 @@
 @media (max-width: 37rem) {
   .guide-layout { width: calc(100% - 2rem); }
   .guide-content > p:first-of-type { font-size: 1.0625rem; }
+  .skill-catalog > ul { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media screen and (max-width: 70rem) and (min-height: 31rem) {
@@ -338,6 +389,8 @@
   .guide-content :is(a, h2, h3):target, .guide-content a, .reference-list a { color: inherit; }
   .guide-content pre { border-color: var(--print-rule); background: var(--print-inset); white-space: pre-wrap; }
   .guide-content :is(th, :not(pre) > code), .reference-list { background: transparent; }
+  .skill-catalog > ul a, .skill-procedure > p:first-of-type { border-color: var(--print-rule); background: transparent; }
+  .skill-catalog > ul strong, .skill-procedure > :is(ol, ul) > li::marker { color: inherit; }
   .code-toolbar { display: none; }
 }
 

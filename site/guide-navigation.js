@@ -47,7 +47,10 @@
   function updateSection() {
     frame = undefined;
     const offset = parseFloat(getComputedStyle(headings[0]).scrollMarginBlockStart) || 0;
-    const heading = headings.find(item => item.getBoundingClientRect().top <= offset + 1);
+    // A short last section can stay below the activation line at the end of the page.
+    const {clientHeight, scrollHeight} = document.documentElement;
+    const atEnd = scrollY > 0 && scrollY + clientHeight >= scrollHeight - 1;
+    const heading = atEnd ? headings[0] : headings.find(item => item.getBoundingClientRect().top <= offset + 1);
     if (heading === activeHeading) return;
     linksByHeading.get(activeHeading)?.forEach(link => link.removeAttribute('aria-current'));
     linksByHeading.get(heading)?.forEach(link => link.setAttribute('aria-current', 'location'));
