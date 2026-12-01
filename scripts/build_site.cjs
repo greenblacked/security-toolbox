@@ -13,6 +13,18 @@ const root = path.resolve(__dirname, '..');
 const target = path.resolve(process.argv[2] || path.join(root, 'site'));
 const siteUrl = 'https://security.szolotov.com';
 const repoUrl = 'https://github.com/greenblacked/security-toolbox';
+const home = fs.readFileSync(path.join(root, 'site/index.html'), 'utf8');
+const mainNav = home.match(/<nav class="site-nav"[^>]*>[\s\S]*?<\/nav>/)?.[0];
+if (!mainNav) throw new Error('Homepage main navigation is missing');
+let sourceRevision;
+try {
+  sourceRevision = execFileSync('git', ['rev-parse', 'HEAD'], {
+    cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'],
+  }).trim();
+} catch {
+  sourceRevision = process.env.GITHUB_SHA;
+}
+if (!/^[a-f0-9]{40}$/.test(sourceRevision || '')) sourceRevision = null;
 
 const escape = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;','<': '&lt;','>': '&gt;','"': '&quot;',"'": '&#39;'}[c]));
 const titleCase = s => s.split('-').map(w => w ? w[0].toUpperCase() + w.slice(1) : w).join(' ');
@@ -50,9 +62,11 @@ const add = (group, label, source, url, extra = {}) => {
   pages.push({group, label, source, url, ...extra});
 };
 
-add('overview', 'Start here', 'docs/start.md', '/start/');
+add('overview', 'Security operations flow', 'docs/start.md', '/start/');
+add('overview', 'Red, blue, and purple teams', 'docs/teams.md', '/teams/');
 add('overview', 'Glossary', 'docs/glossary.md', '/glossary/');
-add('overview', 'About this project', 'docs/index.md', '/about/');
+add('overview', 'Security domains', 'docs/index.md', '/about/');
+add('overview', 'Project story', 'docs/story.md', '/story/');
 add('overview', 'Contributing', 'docs/contributing.md', '/contributing/');
 
 add('guides', 'Kubernetes / GKE', 'docs/kubernetes/index.md', '/kubernetes/');
@@ -74,6 +88,23 @@ add('policies', 'Policies', 'policies/README.md', '/policies/');
 add('policies', 'Terraform GCP policy', 'docs/policies/terraform.md', '/policies/terraform/');
 add('policies', 'Kubernetes pod security policy', 'docs/policies/kubernetes.md', '/policies/kubernetes/');
 add('policies', 'Checkov GCP checks', 'docs/policies/checkov.md', '/policies/checkov/');
+
+add('labs', 'Hands-on security labs', 'docs/labs/index.md', '/labs/');
+add('labs', 'Threat model to backlog', 'docs/labs/threat-model.md', '/labs/threat-model/');
+add('labs', 'GKE configuration review', 'docs/labs/gke-configuration.md', '/labs/gke-configuration/');
+add('labs', 'Terraform policy gate', 'docs/labs/terraform-policy.md', '/labs/terraform-policy/');
+add('labs', 'Kubernetes workload review', 'docs/labs/kubernetes-workload.md', '/labs/kubernetes-workload/');
+add('labs', 'Verify Kubernetes Pod Security Admission', 'docs/labs/pod-security-admission.md', '/labs/pod-security-admission/');
+add('labs', 'Verify TLS certificate rotation', 'docs/labs/tls-rotation.md', '/labs/tls-rotation/');
+add('labs', 'CI identity claims', 'docs/labs/ci-identity.md', '/labs/ci-identity/');
+add('labs', 'Artifact provenance gate', 'docs/labs/artifact-provenance.md', '/labs/artifact-provenance/');
+add('labs', 'Dependency remediation queue', 'docs/labs/dependency-triage.md', '/labs/dependency-triage/');
+add('labs', 'Detection rule regression', 'docs/labs/detection-regression.md', '/labs/detection-regression/');
+add('labs', 'API authorization and tenant isolation', 'docs/labs/api-authorization.md', '/labs/api-authorization/');
+add('labs', 'Telemetry health and incident timeline', 'docs/labs/response-timeline.md', '/labs/response-timeline/');
+add('labs', 'Incident triage and evidence custody', 'docs/labs/evidence-custody.md', '/labs/evidence-custody/');
+add('labs', 'Choose a trusted restore point', 'docs/labs/trusted-restore-point.md', '/labs/trusted-restore-point/');
+add('labs', 'Service restore and recovery objectives', 'docs/labs/service-restore.md', '/labs/service-restore/');
 
 // Skills are published from the plugin that ships them: SKILL.md is the page and
 // each references/*.md is a sub-page, so the procedure a reader gets here is the
@@ -114,14 +145,44 @@ const references = skills.flatMap(skill => {
   });
 });
 
+// Use short task descriptions in the directory. The source procedure supplies
+// its own scope and details on the page readers open.
+const skillCatalog = {
+  'Review changes and access': {
+    'access-review': 'Use permission telemetry to review grants and test reductions in audit mode.',
+    'dependency-triage': 'Prioritise dependency alerts by reachability, urgency, and the available fix.',
+    'iac-review': 'Review Terraform and OpenTofu plans for blast radius, replacements, drift, and policy findings.',
+    'security-review': 'Review a code change for security defects and report findings with evidence and fixes.',
+    'threat-model': 'Map data flows and trust boundaries, then decide which threats need mitigation.',
+  },
+  'Harden systems and credentials': {
+    'certificate-automation': 'Inventory certificates, automate renewal, and verify what endpoints serve.',
+    'host-hardening': 'Audit a Linux or Unix host against a baseline and verify changes on a canary.',
+    'image-hardening': 'Build or audit container images for minimal privileges, pinned inputs, and verifiable provenance.',
+    'secret-rotation': 'Rotate or revoke credentials and verify consumer adoption before removing the old credential.',
+  },
+  'Detect and respond': {
+    'compromise-evidence-preservation': 'Capture and verify evidence from a suspected compromise while preserving chain of custody.',
+    'detection-engineering': 'Write detection rules, test them against representative events, and measure alert volume.',
+  },
+};
+const catalogued = new Set(Object.values(skillCatalog).flatMap(group => Object.keys(group)));
+const skillGroups = [
+  ...Object.entries(skillCatalog).map(([heading, descriptions]) => [
+    heading,
+    skills.filter(skill => Object.hasOwn(descriptions, skill.name))
+      .map(skill => ({...skill, summary: descriptions[skill.name]})),
+  ]),
+  ['Additional procedures', skills.filter(skill => !catalogued.has(skill.name))],
+];
 const skillsIndex = [
   '# Security skills',
-  '',
-  'Defensive review procedures adapted from the Security plugin. Each page is the full procedure,',
-  'with its reference files, rather than a summary.',
-  '',
-  ...skills.map(skill => `- [${skill.label}](${skill.url}): ${skill.summary}`),
-].join('\n');
+  'Choose a defensive procedure for your task. Each skill includes the full workflow and any supporting reference files.',
+  ...skillGroups.filter(([, items]) => items.length).flatMap(([heading, items]) => [
+    `## ${heading}`,
+    items.map(skill => `- [**${skill.label}**  \n  ${skill.summary}](${skill.url})`).join('\n'),
+  ]),
+].join('\n\n');
 
 add('skills', 'Security skills', null, '/skills/', {markdown: skillsIndex});
 for (const skill of skills) {
@@ -134,7 +195,7 @@ for (const skill of skills) {
 }
 
 const GROUP_LABELS = {
-  overview: 'Overview', guides: 'Guides', checks: 'Checks', policies: 'Policies', skills: 'Skills',
+  overview: 'Overview', guides: 'Guides', checks: 'Checks', policies: 'Policies', labs: 'Labs', skills: 'Skills',
 };
 
 // Existing Markdown links that point at repository paths keep working.
@@ -189,8 +250,16 @@ md.renderer.rules.link_open = (tokens, idx, options, env, self) => {
   return linkOpen(tokens, idx, options, env, self);
 };
 // Keep the table's native layout and semantics inside a locally scrollable container.
-md.renderer.rules.table_open = () => '<div class="table-scroll" role="region" aria-label="Scrollable table" tabindex="0">\n<table>\n';
-md.renderer.rules.table_close = () => '</table>\n</div>\n';
+md.renderer.rules.table_open = (tokens, index, options, env) => {
+  const columns = [];
+  for (let i = index + 1; i < tokens.length && tokens[i].type !== 'thead_close'; i++) {
+    if (tokens[i].type === 'inline') columns.push(inlineText(tokens[i]));
+  }
+  env.tables = (env.tables || 0) + 1;
+  const label = columns.length ? `Table ${env.tables}: ${columns.join(', ')}` : `Table ${env.tables}`;
+  return `<div class="table-scroll" data-table-label="${escape(label)}">\n<table>\n`;
+};
+md.renderer.rules.table_close = () => '</table>\n</div>\n<p class="table-scroll-hint" aria-hidden="true">Scroll table horizontally ↔</p>\n';
 
 // Every code block gets a copy button. The markup is built here because the CSP
 // allows no inline script; the button stays hidden until code-copy.js runs, so a
@@ -267,6 +336,7 @@ for (const page of pages) {
   const ids = new Map();
   const toc = [];
   for (let i = 0; i < tokens.length; i++) {
+    if (page.url === '/skills/' && tokens[i].type === 'bullet_list_open') tokens[i].attrSet('role', 'list');
     if (tokens[i].type !== 'heading_open') continue;
     const text = inlineText(tokens[i + 1]).replace(/[`*_]/g, '');
     const base = text.toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, '').trim().replace(/\s+/g, '-') || 'section';
@@ -283,28 +353,28 @@ for (const page of pages) {
 
   // Search: the page plus one entry per H2 so a hit can deep-link to its section.
   const sections = [];
-  let section = null;
+  const lead = {text: ''};
+  let section = lead;
   for (const token of tokens) {
     if (token.type === 'heading_open' && token.tag === 'h2') {
-      section = {id: token.attrGet('id'), title: '', text: ''};
+      const id = token.attrGet('id');
+      section = {id, title: toc[sections.length][1], text: ''};
       sections.push(section);
     } else if (token.type === 'inline') {
-      if (section) section.text += ' ' + inlineText(token);
+      section.text += ' ' + inlineText(token);
+    } else if (token.type === 'fence' && /^(?:bash|sh|zsh|shell|console)(?:\s|$)/i.test(token.info.trim())) {
+      // Index command names and paths without adding configuration dumps.
+      section.text += ' ' + token.content.slice(0, 512);
     }
   }
-  for (const entry of sections) {
-    const heading = toc.find(([id]) => id === entry.id);
-    entry.title = heading ? heading[1] : '';
-    entry.text = plainText(entry.text);
-  }
-  const bodyText = plainText(tokens.filter(token => token.type === 'inline').map(inlineText).join(' '));
+  for (const entry of [lead, ...sections]) entry.text = plainText(entry.text);
   const description = truncate(leadParagraph(tokens) || page.label);
   searchItems.push({
     title: page.label,
     category: page.reference ? 'Skill reference' : GROUP_LABELS[page.group],
     location: page.url,
     summary: description,
-    text: bodyText,
+    text: lead.text,
     sections,
   });
   sitemap.push(page.url);
@@ -328,6 +398,8 @@ for (const page of pages) {
     crumbs.push(`<li><a href="${escape(page.parent)}">${escape(parent ? parent.label : 'Skills')}</a></li>`);
   } else if (page.group === 'skills') {
     if (page.url !== '/skills/') crumbs.push(`<li><a href="/skills/">Skills</a></li>`);
+  } else if (page.group === 'labs') {
+    if (page.url !== '/labs/') crumbs.push('<li><a href="/labs/">Labs</a></li>');
   } else {
     crumbs.push(`<li><span>${escape(GROUP_LABELS[page.group])}</span></li>`);
   }
@@ -353,8 +425,8 @@ for (const page of pages) {
     : '';
 
   const updated = lastUpdated(page.source);
-  const editLink = page.source
-    ? `<a href="${escape(`${repoUrl}/blob/main/${page.source}`)}">Edit this page on GitHub <span aria-hidden="true">↗</span></a>`
+  const editLink = page.source && sourceRevision && page.group !== 'labs'
+    ? `<a href="${escape(`${repoUrl}/blob/${sourceRevision}/${page.source}`)}">View source on GitHub <span aria-hidden="true">↗</span></a>`
     : '';
   const footer = (editLink || updated)
     ? `<footer class="guide-footer">${editLink}${updated ? `<span class="updated">Last updated <time datetime="${updated}">${updated}</time></span>` : ''}</footer>`
@@ -362,9 +434,14 @@ for (const page of pages) {
 
   const tocList = toc.map(([id, text]) => `<li><a href="#${escape(id)}">${escape(text)}</a></li>`).join('');
   const guideJump = toc.length
-    ? `<details class="guide-jump"><summary>On this page</summary><nav aria-label="On this page"><ul>${tocList}</ul></nav></details>`
+    ? `<details class="guide-jump"><summary>On this page<span class="guide-jump-section" hidden></span></summary><nav aria-label="On this page"><ul>${tocList}</ul></nav></details>`
     : '';
-  const articleContent = guideJump ? content.replace('</h1>', () => `</h1>${guideJump}`) : content;
+  const guideTools = `<div class="guide-tools">${guideJump}<button type="button" class="repo-link guide-search" data-search-open aria-haspopup="dialog" hidden>Search</button></div>`;
+  const articleContent = content.replace('</h1>', () => `</h1>${guideTools}`);
+  const articleClass = page.url === '/labs/' ? ' lab-catalog'
+    : page.url === '/skills/' ? ' skill-catalog'
+    : page.group === 'skills' ? ' skill-procedure'
+    : '';
 
   const structuredData = JSON.stringify({
     '@context': 'https://schema.org',
@@ -397,27 +474,28 @@ for (const page of pages) {
   <script src="/search.js" defer></script>
   <script src="/motion.js" defer></script>
   <script src="/code-copy.js" defer></script>
-  ${toc.length ? '<script src="/guide-navigation.js" defer></script>' : ''}
+  ${toc.length || env.tables ? '<script src="/guide-navigation.js" defer></script>' : ''}
   <script type="application/ld+json">${structuredData}</script>
 </head>
-<body>
+<body id="top">
   <div class="scroll-progress" aria-hidden="true"><span></span></div>
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-header"><div class="wrap header-inner">
     <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><rect x="1" y="1" width="30" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 10.5 15 16 9.5 21.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="17.5" y="20.4" width="6.6" height="3" rx="1.5" fill="currentColor"/></svg></span>Security Toolbox</a>
-    <nav class="guide-header-nav" aria-label="Main navigation"><a href="/start/">Start here</a><a href="/#guides">Guides</a><a href="/#checks">Checks &amp; policies</a></nav>
     <div class="header-actions">
       <button type="button" class="repo-link search-trigger" data-search-open aria-haspopup="dialog" hidden>Search</button>
       <button type="button" id="theme-toggle" hidden>Theme</button>
     </div>
+    ${mainNav.replace(`href="${page.url}"`, `href="${page.url}" aria-current="page"`)}
   </div></header>
   <div class="wrap guide-layout">
     <aside class="guide-sidebar"><nav aria-label="Guide navigation"><ul class="nav-groups">${nav}</ul></nav></aside>
     <details class="guide-menu"><summary>Guide navigation</summary><nav aria-label="Guide navigation"><ul class="nav-groups">${nav}</ul></nav></details>
     <main id="main" tabindex="-1">
       <nav class="breadcrumb" aria-label="Breadcrumb"><ol>${crumbs.join('')}</ol></nav>
-      <article class="guide-content" data-reveal>${articleContent}${referenceList}</article>
+      <article class="guide-content${articleClass}" data-reveal>${articleContent}${referenceList}</article>
       ${footer}
+      <a class="guide-top-link" href="#top">Back to top ↑</a>
       ${pager}
     </main>
     ${toc.length ? `<aside class="guide-toc"><nav aria-label="On this page"><strong>On this page</strong><ul>${tocList}</ul></nav></aside>` : ''}
@@ -426,9 +504,9 @@ for (const page of pages) {
     <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><rect x="1" y="1" width="30" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 10.5 15 16 9.5 21.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="17.5" y="20.4" width="6.6" height="3" rx="1.5" fill="currentColor"/></svg></span>Security Toolbox</a>
     <div class="footer-links">
       <a href="/start/">Start here</a>
-      <a href="${repoUrl}">View on GitHub <span aria-hidden="true">↗</span></a>
-      <a href="/contributing/">Contribute a guide</a>
-      <a href="/about/">About</a>
+      ${page.group === 'labs' ? '<a href="/labs/">Labs</a>' : `<a href="${repoUrl}">View on GitHub <span aria-hidden="true">↗</span></a>
+      <a href="/contributing/">Contribute a guide</a>`}
+      <a href="/about/">Security domains</a>
     </div>
   </div></footer>
 </body></html>`;
@@ -439,6 +517,45 @@ for (const page of pages) {
 }
 
 // ------------------------------------------------------------------- artifacts
+// Publish only the files needed by the offline exercises.
+const labKitPaths = [
+  'LICENSE',
+  'checks/gke/gke-report.sh',
+  'checks/gke/fixtures/cluster-good.json',
+  'checks/gke/fixtures/cluster-bad.json',
+  'checks/kubernetes/cis-workload-report.sh',
+  'checks/kubernetes/fixtures/pods-good.json',
+  'checks/kubernetes/fixtures/pods-bad.json',
+  'checks/kubernetes/fixtures/bindings-good.json',
+  'checks/kubernetes/fixtures/bindings-bad.json',
+  'policies/opa/terraform/gcp.rego',
+  'policies/opa/terraform/fixtures/plan-good.json',
+  'policies/opa/terraform/fixtures/plan-bad.json',
+  'labs/artifact-provenance.sh',
+  'labs/ci-identity.mjs',
+  'labs/detection-regression.mjs',
+  'labs/kubernetes-workload.sh',
+  'labs/pod-admission.sh',
+  'labs/fixtures/pod-admission/restricted.yaml',
+  'labs/fixtures/pod-admission/missing-non-root.yaml',
+  'labs/fixtures/ci-identity.json',
+  'labs/fixtures/detection-complete.json',
+  'labs/fixtures/detection-missing-audit.json',
+  'labs/api-authorization.py',
+  'labs/response-timeline.py',
+  'labs/evidence-custody.py',
+  'labs/service-restore.py',
+  'labs/trusted-restore-point.py',
+  'labs/tls-rotation.py',
+  'labs/fixtures/response/complete.json',
+  'labs/fixtures/response/degraded.json',
+  'labs/fixtures/response/degraded.sha256',
+];
+execFileSync('tar', ['-czf', path.join(target, 'labs', 'security-toolbox-labs.tar.gz'), ...labKitPaths], {
+  cwd: root,
+  env: {...process.env, COPYFILE_DISABLE: '1'},
+});
+
 const searchDir = path.join(target, 'search');
 fs.mkdirSync(searchDir, {recursive: true});
 fs.writeFileSync(path.join(searchDir, 'search_index.json'), JSON.stringify({docs: searchItems}));

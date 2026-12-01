@@ -1,62 +1,45 @@
-// Entrance, reading progress and header elevation for the site.
-//
-// boot.js has already added .js in the head, so [data-reveal] is hidden from the
-// first paint. This file reveals each section once, and is written so that no
-// failure leaves content hidden: anything on screen is revealed on the next frame
-// with a timer behind it, and a single safety net drops the hiding rule entirely
-// if the page never renders a frame or the observer never reports.
+// Reading progress, header elevation and the back-to-top control.
 (() => {
   const root = document.documentElement;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  if (root.classList.contains('js') && !reducedMotion.matches) {
-    const revealable = [...document.querySelectorAll('[data-reveal]')];
-    const visibleNow = [];
-    const later = [];
-    for (const element of revealable) {
-      const rect = element.getBoundingClientRect();
-      (rect.top < window.innerHeight && rect.bottom > 0 ? visibleNow : later).push(element);
+
+  const nav = document.querySelector('.site-nav');
+  const actions = document.querySelector('.header-actions');
+  if (nav && actions) {
+    const compact = matchMedia('(max-width: 37rem)');
+    const theme = actions.querySelector('#theme-toggle');
+    const menu = document.createElement('button');
+    menu.type = 'button';
+    menu.className = 'repo-link menu-toggle';
+    menu.textContent = 'Menu';
+    nav.id = 'main-navigation';
+    menu.setAttribute('aria-controls', nav.id);
+    actions.append(menu);
+
+    function showMenu(open) {
+      nav.hidden = compact.matches && !open;
+      menu.setAttribute('aria-expanded', String(open));
     }
-
-    const reveal = element => element.classList.add('is-visible');
-    let reported = false;
-    const observer = later.length ? new IntersectionObserver(entries => {
-      reported = true;
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        reveal(entry.target);
-        observer.unobserve(entry.target);
+    function resizeMenu() {
+      const focused = document.activeElement;
+      menu.hidden = !compact.matches;
+      if (theme) (compact.matches ? nav : actions).append(theme);
+      showMenu(false);
+      if (compact.matches && nav.contains(focused)) menu.focus();
+      else if (!compact.matches && focused === menu) nav.querySelector('a')?.focus();
+    }
+    menu.addEventListener('click', () => showMenu(nav.hidden));
+    nav.parentElement.addEventListener('keydown', event => {
+      if (compact.matches && !nav.hidden && event.key === 'Escape') {
+        showMenu(false);
+        menu.focus();
       }
-    }, {rootMargin: '0px 0px -6% 0px', threshold: 0.08}) : null;
-    for (const element of later) observer.observe(element);
-
-    const revealVisible = () => visibleNow.forEach(reveal);
-    const fallback = setTimeout(revealVisible, 250);
-    const frame = requestAnimationFrame(() => {
-      clearTimeout(fallback);
-      revealVisible();
     });
-    const finish = () => {
-      root.classList.remove('js');
-      observer?.disconnect();
-      cancelAnimationFrame(frame);
-      clearTimeout(fallback);
-      clearTimeout(safety);
-      reducedMotion.removeEventListener?.('change', finish);
-      // A stuck transition can keep applying its start value after .js is gone.
-      for (const element of revealable) {
-        element.getAnimations?.().forEach(animation => animation.cancel());
-      }
-    };
-    const safety = setTimeout(() => {
-      const stuck = visibleNow.some(element => Number(getComputedStyle(element).opacity) < 0.99);
-      if (stuck || (observer && !reported)) finish();
-    }, 1600);
-    reducedMotion.addEventListener?.('change', finish);
-
-    // The observer and the timer are ready, so cancel the stylesheet failsafe.
-    root.classList.add('js-ready');
-  } else {
-    root.classList.remove('js');
+    nav.addEventListener('click', event => {
+      if (compact.matches && event.target.closest('a')) showMenu(false);
+    });
+    compact.addEventListener('change', resizeMenu);
+    resizeMenu();
   }
 
   // Back to top. Hidden with visibility rather than opacity alone, so it is not

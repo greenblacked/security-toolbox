@@ -15,4 +15,20 @@ site/version.txt
 
 # Generated guide pages
 site/cloudflare/
+site/contributing/
+site/gcp/
+site/labs/
+site/github/
 site/gitlab/
+site/kubernetes/
+site/policies/
+site/secrets/
+site/skills/
+site/terraform/
+site/search/search_index.json
+site/sitemap.xml
+site/start/
+site/glossary/
+site/supply-chain/
+site/teams/
+site/story/
