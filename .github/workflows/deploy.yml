@@ -244,3 +244,10 @@ jobs:
             fi
             printf 'Verified %s against the signed archive\n' "$asset"
           done
+      - name: Verify the published lab kit against the signed preview
+        env:
+          PREVIEW_URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          set -Eeuo pipefail
+          digest=$(sha256sum site/labs/security-toolbox-labs.tar.gz)
+          scripts/smoke_dev_labs.sh "$PREVIEW_URL" "${digest%% *}"
