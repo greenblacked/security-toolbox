@@ -5,6 +5,21 @@ annotated Git tag in the form `vX.Y.Z`. See [releasing a version](docs/ci.md#rel
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-01
+
+### Added
+
+- Publish hands-on security labs with a downloadable offline kit, a team guide,
+  and an incident response learning path.
+- Add a read-only Google Cloud IAM report with good and bad policy fixtures.
+
+### Changed
+
+- Refresh the homepage permission review, mobile navigation, search, and skills directory.
+- Tighten GKE and Kubernetes report input validation and verify the published
+  lab kit against the signed preview archive.
+- Retain the hash-pinned asteval security update in policy CI.
+
 ## [0.1.2] - 2026-11-23
 
 ### Changed

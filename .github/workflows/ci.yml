@@ -77,8 +77,13 @@ jobs:
         run: |
           set -Eeuo pipefail
           npm ci --ignore-scripts
-          node scripts/build_site.cjs "$RUNNER_TEMP/guides"
-          test -f "$RUNNER_TEMP/guides/kubernetes/index.html"
+          node scripts/build_site.cjs
+          test -f site/index.html
+          test -f deploy/wrangler.json
+          python scripts/check_site.py site
+      - name: Exercise the locally built lab kit
+        run: |
+          python scripts/check_lab_archive.py site/labs/security-toolbox-labs.tar.gz --exercise-local-build
 
   lint:
     name: lint
