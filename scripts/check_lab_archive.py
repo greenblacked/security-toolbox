@@ -107,7 +107,7 @@ def exercise(archive):
             or restore["local_restore_target_met"] is not True
         ):
             raise ValueError("restore lab did not report the expected recovery outcome")
-    print("Credential evidence, TLS rotation and service restore passed from the extracted local kit")
+    print("All extracted lab kit exercises passed")
 
 
 def main():
