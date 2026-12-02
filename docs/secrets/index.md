@@ -48,9 +48,18 @@ The first two are the ones people mean by "secret". The fourth is the one that l
 Delivery is where most leaks happen, because the value has to exist somewhere the process can read it.
 
 - **Environment variables are visible** in `/proc/<pid>/environ`, in crash dumps and in some framework debug pages. A file mount is better; a client that fetches at use is better still.
-- **A mounted secret is a copy.** Rotating the source does not update a file that was mounted at start. Either restart the workload or use a client that re-reads.
+- **Check how the workload reads the credential.** Kubernetes updates files in a native Secret volume asynchronously. A `subPath` mount keeps its original content, and a running process keeps its original environment variables. A process that reads a file only at startup also needs a reload or restart. [Kubernetes Secret volumes](https://kubernetes.io/docs/concepts/configuration/secret/#using-secrets-as-files-from-a-pod).
 - **Init containers that write a secret to a shared volume** leave it on disk for the life of the pod. Prefer a projected volume mounted read-only into the container that needs it.
 - **Immutable revisions keep old values.** A Cloud Run revision that embedded a secret still has it after the secret is rotated; replacing the revision is part of the rotation.
+
+### Verify a Kubernetes credential rotation
+
+For a planned rotation, keep both credentials valid while testing one replica. Record the provider's credential ID and the deployment revision in the change record. Keep credential values out of logs, tickets and probes.
+
+1. Inspect the workload manifest for `secretKeyRef`, `envFrom`, Secret volumes and `subPath`. Include workers and scheduled jobs that share the credential. For a CSI mount, check the driver's rotation configuration separately.
+2. Update a canary consumer. Reload the application if it caches file contents, or replace the pod if the value comes from its environment or a `subPath` mount.
+3. Open a fresh connection and run a read-only operation that requires authentication. An existing connection pool or a passing health probe can hide a stale credential. Where the provider exposes credential IDs, verify which ID handled the request.
+4. Roll out to the remaining consumers. Check authentication failures, job completion and provider usage of the old ID before retiring it. If the canary fails, pause the rollout and restore the previous valid configuration. During an exposure incident, recover with a fresh credential and keep the exposed one revoked.
 
 ## Dynamic credentials
 
