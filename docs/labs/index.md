@@ -4,6 +4,9 @@ Practice a security control, capture evidence, and verify the result. All exerci
 
 ## Pick an exercise
 
+- **[Review AI tool authorization](ai-tool-authorization.md)**\
+  Intermediate · 20 min · Python 3
+
 - **[Threat model to backlog](threat-model.md)**\
   Introductory · 35 min · Text editor
 - **[GKE configuration review](gke-configuration.md)**\

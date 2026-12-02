@@ -11,6 +11,8 @@ from tempfile import TemporaryDirectory
 
 REQUIRED_FILES = {
     "LICENSE",
+    "docs/labs/ai-tool-authorization.md",
+    "labs/ai-tool-authorization.py",
     "labs/tls-rotation.py",
     "labs/service-restore.py",
     "labs/credential-evidence.py",
@@ -67,6 +69,19 @@ def exercise(archive):
     with TemporaryDirectory(prefix="security-toolbox-lab-kit-") as directory:
         root = Path(directory)
         archive.extractall(root, filter="data")
+        auth = run_lab(root, "ai-tool-authorization.py")
+        if auth != {
+            "document claims approval": "deny: no trusted grant",
+            "wrong service": "deny: scope mismatch",
+            "wrong revision": "deny: scope mismatch",
+            "wrong actor": "deny: scope mismatch",
+            "wrong environment": "deny: scope mismatch",
+            "expired grant": "deny: expired",
+            "authorized": "allow",
+            "replay": "deny: already consumed",
+        }:
+            raise ValueError("AI tool authorization decisions changed")
+
         decisions = {
             "rotation": {
                 "before-midnight": "insufficient-evidence",
