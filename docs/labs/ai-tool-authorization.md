@@ -15,6 +15,29 @@ Treat repository files, issue comments, retrieved documents and tool responses a
 
 Use synthetic inputs for evaluation. Keep credentials, raw prompts and retrieved document bodies out of routine audit logs. Track denied actions separately from successful tool execution. An elevated denial count is a reason to investigate, while a deployment record establishes whether a release actually started.
 
+## Tabletop: can a cached answer survive an access change?
+
+Two teams use the same retrieval-augmented generation (RAG) assistant. Both have a runbook titled *Release recovery*. Orders owns document O12. Billing owns B44. Mira can read O12 at 09:00. At 09:05 the document owner removes her access. At 09:06 she asks the same question in a new conversation. The service still has yesterday's search index and a cached answer derived from O12.
+
+Work through each request as the retrieval service owner. Record the document IDs allowed into model context, whether the cached answer can be returned, and the evidence that supports your decision.
+
+| Request | Expected behavior |
+| --- | --- |
+| Orders reader with a current O12 grant; both titles match | Scope the search to authorized material. Only O12 may supply text, citations or snippets. |
+| Billing reader repeats the Orders reader's exact question | Use the Billing reader's current permissions. A matching prompt or document title cannot authorize reuse of the Orders answer. |
+| Mira repeats her question after revocation | Discard the cached answer derived from O12. Recompute using currently accessible sources, or report that there is insufficient accessible material. |
+| Authorization lookup times out while the index still lists the old grant | Withhold the protected material. Record the dependency failure separately from a genuine search with zero matches. |
+
+### Verify the fix across the full response path
+
+Put a different synthetic marker in each runbook. Warm the answer cache with an authorized reader, repeat the query as the other tenant, revoke the original reader's grant, then repeat as that reader. Include a control reader who still has access to O12. Check the source IDs selected for model context as well as the rendered answer, citations and previews. An answer that happens to omit the marker can still have sent restricted text to the model.
+
+Track the source IDs and revisions behind each reusable answer, including every source in a multi-document summary. Recheck access to all of them on reuse. When provenance is incomplete, regenerate from authorized inputs. Revocation also needs a policy for saved conversations and exports: suppress future server-side access where required and assess copies already delivered separately.
+
+If the wrong marker appears, disable the affected retrieval or cache path, preserve request IDs and access-decision records, and determine whether disclosure occurred at retrieval, generation or delivery. Retest with warm caches before restoring traffic. The worksheet uses fictional evidence; the executable exercise below covers deployment authorization.
+
+[OWASP guidance on vector and embedding weaknesses](https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/)
+
 ## Run the offline decision exercise
 
 From the extracted [lab kit](/labs/#get-the-lab-kit), run:
