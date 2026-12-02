@@ -9,7 +9,16 @@ import tarfile
 from pathlib import Path, PurePosixPath
 from tempfile import TemporaryDirectory
 
-REQUIRED_FILES = {"LICENSE", "labs/tls-rotation.py", "labs/service-restore.py"}
+REQUIRED_FILES = {
+    "LICENSE",
+    "labs/tls-rotation.py",
+    "labs/service-restore.py",
+    "labs/credential-evidence.py",
+    "labs/fixtures/credential-rotation.json",
+    "labs/fixtures/credential-exposure.json",
+    "docs/labs/credential-rotation.md",
+    "docs/labs/credential-exposure.md",
+}
 
 
 def inspect(archive):
@@ -35,7 +44,7 @@ def inspect(archive):
     print(f"Lab archive contains {len(files)} regular files")
 
 
-def run_lab(root, name):
+def run_lab(root, name, *args):
     # Run the locally built kit in a fresh directory and strip runner credentials.
     env = {
         "HOME": str(root),
@@ -43,7 +52,7 @@ def run_lab(root, name):
         "TMPDIR": str(root),
     }
     result = subprocess.run(  # noqa: S603 - fixed interpreter and local build fixtures
-        [sys.executable, "-I", str(root / "labs" / name)],
+        [sys.executable, "-I", str(root / "labs" / name), *args],
         cwd=root,
         env=env,
         stdout=subprocess.PIPE,
@@ -58,6 +67,26 @@ def exercise(archive):
     with TemporaryDirectory(prefix="security-toolbox-lab-kit-") as directory:
         root = Path(directory)
         archive.extractall(root, filter="data")
+        decisions = {
+            "rotation": {
+                "before-midnight": "insufficient-evidence",
+                "first-export": "hold",
+                "pooled-retry": "insufficient-evidence",
+                "failed-login": "hold",
+                "after-restart": "ready",
+            },
+            "exposure": {
+                "orders": "confirmed-access",
+                "billing": "unknown",
+                "catalog": "outside-scope",
+                "ledger": "potential-exposure",
+            },
+        }
+        for lesson, cases in decisions.items():
+            for case, answer in cases.items():
+                result = run_lab(root, "credential-evidence.py", lesson, case, "--answer", answer)
+                if result != {"case": case, "decision": answer}:
+                    raise ValueError(f"unexpected decision for {lesson}/{case}")
         tls = run_lab(root, "tls-rotation.py")
         if (
             tls["before_rotation"] != "stale certificate"
@@ -78,7 +107,7 @@ def exercise(archive):
             or restore["local_restore_target_met"] is not True
         ):
             raise ValueError("restore lab did not report the expected recovery outcome")
-    print("TLS rotation and service restore passed from the extracted local kit")
+    print("Credential evidence, TLS rotation and service restore passed from the extracted local kit")
 
 
 def main():

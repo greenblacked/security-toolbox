@@ -16,6 +16,10 @@ Practice a security control, capture evidence, and verify the result. All exerci
   Intermediate · 25 min · Bash, kubectl, disposable local cluster
 - **[Verify TLS certificate rotation](tls-rotation.md)**\
   Intermediate · 30 min · Python, OpenSSL
+- **[Decide when to retire a Kubernetes credential](credential-rotation.md)**\
+  Intermediate · Python 3 · Offline evidence review
+- **[Scope a credential exposed in a CI artifact](credential-exposure.md)**\
+  Intermediate · Python 3 · Offline evidence review
 - **[CI identity claims](ci-identity.md)**\
   Intermediate · 40 min · Node.js
 - **[Artifact provenance gate](artifact-provenance.md)**\
