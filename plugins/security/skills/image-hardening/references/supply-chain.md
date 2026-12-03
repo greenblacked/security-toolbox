@@ -79,7 +79,7 @@ Two gates, deliberately at different strictness.
   run: |
     trivy image --severity CRITICAL --ignore-unfixed --exit-code 1 \
       --scanners vuln,misconfig --ignorefile .trivyignore.yaml \
-      --vex ./vex/ "$IMAGE"
+      --vex ./app.openvex.json "$IMAGE"
     # every secret blocks, whatever its severity: no --severity on this scan.
     # --image-config-scanners secret covers ENV, labels and history; --scanners secret covers layers.
     trivy image --scanners secret --image-config-scanners secret --exit-code 1 \
@@ -99,7 +99,7 @@ Two gates, deliberately at different strictness.
   run: |
     trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 \
       --scanners vuln,misconfig --ignorefile .trivyignore.yaml \
-      --vex ./vex/ "$IMAGE@$DIGEST"
+      --vex ./app.openvex.json "$IMAGE@$DIGEST"
     # every secret blocks, whatever its severity: no --severity on this scan.
     # --image-config-scanners secret covers ENV, labels and history; --scanners secret covers layers.
     trivy image --scanners secret --image-config-scanners secret --exit-code 1 \
@@ -179,10 +179,12 @@ OpenVEX, keyed by PURL:
     {
       "vulnerability": { "name": "CVE-2024-12345" },
       "products": [
-        { "@id": "pkg:oci/app@sha256:IMAGE_DIGEST" }
-      ],
-      "subcomponents": [
-        { "@id": "pkg:golang/github.com/example/lib@v1.2.3" }
+        {
+          "@id": "pkg:oci/app@sha256:IMAGE_DIGEST",
+          "subcomponents": [
+            { "@id": "pkg:golang/github.com/example/lib@v1.2.3" }
+          ]
+        }
       ],
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
@@ -193,8 +195,9 @@ OpenVEX, keyed by PURL:
 ```
 
 ```bash
-trivy image --vex ./vex/ IMAGE          # a directory of VEX documents
+# --vex takes a file, not a directory. Repeat the flag for each document.
 trivy image --vex ./app.openvex.json IMAGE
+trivy image --vex ./app.openvex.json --vex ./base.openvex.json IMAGE
 trivy sbom sbom.cdx.json --vex vex.cdx.json
 ```
 
@@ -210,7 +213,7 @@ The `not_affected` justification codes are a fixed vocabulary; use the one that 
 
 Other statuses are `affected` (with an `action_statement`), `fixed`, and `under_investigation`. Publishing `under_investigation` promptly is better practice than silence; it is what downstream consumers are actually asking for during an incident.
 
-Trivy also supports CSAF documents (`--vex csaf.json`) and CycloneDX VEX, and can pull VEX from a VEX repository or from an OCI-attached attestation. CycloneDX VEX requires the scan target to be a CycloneDX SBOM; OpenVEX works against any target.
+`--vex` takes a file path (`--vex /path/to/vex-document.json`), and may be repeated. It also accepts `repo` (a VEX repository), `oci` (an attestation attached to the image), or `sbom-ref` (a VEX file referenced from an SBOM). A directory is not accepted: Trivy opens and decodes the path as a single document. Trivy also supports CSAF documents (`--vex csaf.json`) and CycloneDX VEX. CycloneDX VEX requires the scan target to be a CycloneDX SBOM; OpenVEX works against any target.
 
 Attach the VEX to the image so consumers get it automatically:
 
@@ -236,7 +239,7 @@ jobs:
           set -euo pipefail
           for ref in $(cat deployed-images.txt); do
             trivy image --severity HIGH,CRITICAL --ignore-unfixed \
-              --ignorefile .trivyignore.yaml --vex ./vex/ \
+              --ignorefile .trivyignore.yaml --vex ./app.openvex.json \
               --format json --output "scan-$(echo "$ref" | tr '/:@' '_').json" "$ref" || true
           done
       - name: Page on new fixable findings
