@@ -153,7 +153,7 @@ docker buildx imagetools inspect ghcr.io/OWNER/REPO:"$TAG" --format '{{ json .SB
 docker buildx imagetools inspect ghcr.io/OWNER/REPO:"$TAG" --format '{{ json .Provenance }}'
 ```
 
-Be precise about what this buys. `--provenance=mode=max` from a hosted builder produces provenance shaped like SLSA Build L2: signed, non-forgeable by the build steps themselves, listing materials and parameters. It is not L3. **L3 additionally requires the build platform to keep provenance signing keys inaccessible to user-defined build steps and to isolate builds from one another** — properties of the platform, not of a buildx flag. In practice that means the `slsa-framework/slsa-github-generator` reusable workflows or a hardened, isolated self-hosted builder. Claiming L3 on the strength of a flag is a claim an auditor will reject.
+Be precise about what this buys. `--provenance=mode=max` produces detailed provenance — the materials list, parameters and build definition — which is SLSA Build L1 (provenance exists). It does not sign the attestation, so a hosted run of this command is still L1 until the provenance is made authentic and verified. Build L2, in [SLSA v1.0 and v1.1](https://slsa.dev/spec/v1.1/levels), requires a hosted build platform plus authentic provenance: signed, or otherwise verifiable as coming from that platform, and checked by consumers. On GitHub Actions, add `actions/attest-build-provenance` (the job needs `id-token: write`) and verify the attestation on the consuming side. The later CycloneDX `cosign attest` in this skill is an SBOM attestation, not provenance. It is not L3. **L3 additionally requires Unforgeable provenance — the build platform keeps signing keys inaccessible to user-defined build steps — and isolation of builds from one another**, properties of the platform, not of a buildx flag. In practice that means the `slsa-framework/slsa-github-generator` reusable workflows or a hardened, isolated self-hosted builder. Claiming L2 or L3 on the strength of a flag is a claim an auditor will reject.
 
 Multi-arch has a trap: on a single-arch runner, buildx uses QEMU emulation for the foreign platform. For compiled languages that is 10-20x slower, and emulation has historically produced subtly wrong binaries in code paths using less common instructions or threading primitives. Prefer native runners per architecture with a merge step, or cross-compile — `FROM --platform=$BUILDPLATFORM` on the build stage with `GOARCH=$TARGETARCH` runs the compiler natively and emits the target binary, as in section 4. Emulation is acceptable for interpreted stacks with no native extensions.
 
@@ -165,8 +165,11 @@ grype sbom:./sbom.syft.json --fail-on high --only-fixed
 trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 \
   --scanners vuln,misconfig --format sarif -o trivy.sarif ghcr.io/OWNER/REPO:"$TAG"
 # Secrets get their own scan with no --severity: --severity filters secret findings too, and
-# Trivy rates many credential rules MEDIUM, so a HIGH,CRITICAL filter would let them through
-trivy image --scanners secret --exit-code 1 ghcr.io/OWNER/REPO:"$TAG"
+# Trivy rates many credential rules MEDIUM, so a HIGH,CRITICAL filter would let them through.
+# --scanners secret covers layers; --image-config-scanners secret covers ENV, labels and history
+# (disabled by default).
+trivy image --scanners secret --image-config-scanners secret --exit-code 1 \
+  ghcr.io/OWNER/REPO:"$TAG"
 ```
 
 Two SBOM formats because they serve different consumers: CycloneDX for attestation and anything downstream, syft-json for rescanning later without re-pulling the image. The gate policy below is the part that decides whether any of this survives contact with a delivery team, so argue it rather than asserting it:
