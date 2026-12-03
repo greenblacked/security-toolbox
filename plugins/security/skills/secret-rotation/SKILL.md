@@ -56,7 +56,7 @@ Start from the provider, then reconcile against the places a secret is stored:
 ```bash
 # AWS: who used this key, from where, over the last 90 days
 aws cloudtrail lookup-events --lookup-attributes AttributeKey=AccessKeyId,AttributeValue=EXAMPLE_KEY_ID \
-  --start-time 2026-06-05 --max-results 200 \
+  --start-time 2026-06-05 \
   --query 'Events[].{time:EventTime,name:EventName,src:CloudTrailEvent}'
 
 # GCP: every principal that authenticated as this service account

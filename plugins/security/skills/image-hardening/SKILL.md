@@ -163,7 +163,10 @@ Multi-arch has a trap: on a single-arch runner, buildx uses QEMU emulation for t
 syft ghcr.io/OWNER/REPO:"$TAG" -o cyclonedx-json=sbom.cdx.json -o syft-json=sbom.syft.json
 grype sbom:./sbom.syft.json --fail-on high --only-fixed
 trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 \
-  --scanners vuln,secret,misconfig --format sarif -o trivy.sarif ghcr.io/OWNER/REPO:"$TAG"
+  --scanners vuln,misconfig --format sarif -o trivy.sarif ghcr.io/OWNER/REPO:"$TAG"
+# Secrets get their own scan with no --severity: --severity filters secret findings too, and
+# Trivy rates many credential rules MEDIUM, so a HIGH,CRITICAL filter would let them through
+trivy image --scanners secret --exit-code 1 ghcr.io/OWNER/REPO:"$TAG"
 ```
 
 Two SBOM formats because they serve different consumers: CycloneDX for attestation and anything downstream, syft-json for rescanning later without re-pulling the image. The gate policy below is the part that decides whether any of this survives contact with a delivery team, so argue it rather than asserting it:
@@ -178,7 +181,7 @@ Two SBOM formats because they serve different consumers: CycloneDX for attestati
 | Secret detected | block | block | Zero false-negative tolerance; rotate the credential, do not just rebuild |
 | Missing or unverifiable signature | not applicable | block | The release gate is where provenance is enforced |
 
-Two gates at different strictness is the whole design. The PR gate blocks only on fixable CRITICAL so it is fast and almost never wrong; the release gate adds fixable HIGH, the secret scan, and a required signature. **A gate that blocks constantly gets bypassed within a month, and a bypassed gate is worse than no gate** because it manufactures evidence of control that does not exist.
+Two gates at different strictness is the whole design. The PR gate blocks on fixable CRITICAL and on any secret, so it is fast and almost never wrong; the release gate adds fixable HIGH and a required signature. **A gate that blocks constantly gets bypassed within a month, and a bypassed gate is worse than no gate** because it manufactures evidence of control that does not exist.
 
 Exceptions are data with an expiry date, never a permanent global allowlist. A blanket `--ignore-unfixed` in the pipeline config is the same mistake with better manners: it silently suppresses the next unfixable critical too. Use `.trivyignore.yaml` with `expired_at:` per CVE so the suppression self-expires and comes back as a finding, and use VEX for the case it is designed for — "we ship the vulnerable package but never reach the vulnerable function" — because that is an assertion about your software, not a suppression of the scanner:
 

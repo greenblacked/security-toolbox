@@ -60,9 +60,9 @@ A long-lived credential is often exchanged for a short-lived session, and killin
 credential does not kill sessions already issued. On AWS, an access key that has been used
 to assume a role can hold a session for up to that role's maximum duration.
 
-The documented containment is a deny policy conditioned on the token issue time, attached
-to the role or user, which invalidates every session minted before the cut-off while
-leaving new, legitimate sessions unaffected:
+The documented containment is a deny policy conditioned on the token issue time, which
+denies every session minted before the cut-off while leaving sessions issued afterwards
+unaffected:
 
 ```json
 {
@@ -76,10 +76,26 @@ leaving new, legitimate sessions unaffected:
 }
 ```
 
-Attach it, confirm the effect, and remove it once rotation is complete — an inline deny
-policy left behind becomes a mystery outage months later. The equivalent elsewhere: revoke
-refresh tokens and sign out all sessions for an identity provider account, revoke OAuth
-grants for an application, and restart anything caching a session on your side.
+Where it is attached decides what it covers. On an IAM user it covers that user's own
+`GetSessionToken` sessions, not role sessions the user's key went on to create: those are
+authorised as the assumed-role principal. Find every role the key assumed, and every role
+those sessions assumed in turn (role chaining), from the `AssumeRole` events in CloudTrail,
+and attach the policy to each of those roles (the console's "Revoke active sessions" on a
+role does the same by attaching `AWSRevokeOlderSessions`). `aws:TokenIssueTime` is present
+only on requests signed with temporary credentials, so the policy does not stop the
+user's long-term key: deactivate that separately.
+
+Keep the deny in place until every session that could predate the cut-off has expired.
+Removing it earlier, including when rotation finishes, restores access to a surviving
+session: the deny changes authorisation, not the token's expiry. The longest lifetime to
+wait out is the role's maximum session duration (up to 12 hours) or, for `GetSessionToken`
+by an IAM user, up to 36 hours. Because the condition only matches sessions issued before
+the cut-off, the policy does no harm to later sessions; record the date after which it
+can be removed, and remove it then. The equivalent elsewhere: revoke refresh tokens and
+sign out all sessions for an identity provider account, revoke OAuth grants for an
+application, and restart anything caching a session on your side.
+
+Sources: AWS IAM User Guide, [Disable temporary security credentials](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp_control-access_disable-perms.html) and [Revoke role temporary security credentials](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_revoke-sessions.html); AWS STS API reference, [GetSessionToken](https://docs.aws.amazon.com/STS/latest/APIReference/API_GetSessionToken.html).
 
 ## Scoping the exposure window
 
@@ -97,7 +113,10 @@ second incident.
 # AWS — everything this key did, then the same window by source IP
 aws cloudtrail lookup-events \
   --lookup-attributes AttributeKey=AccessKeyId,AttributeValue=EXAMPLE_KEY_ID \
-  --start-time 2026-08-01 --end-time 2026-09-03 --max-results 500
+  --start-time 2026-08-01 --end-time 2026-09-03
+# The CLI paginates automatically (pages of up to 50; two requests per second per account
+# and Region), so no limit is needed; add --max-items only if you accept truncation.
+# Event history covers management events from the last 90 days only.
 
 # GCP — every call made as the principal, including caller IP
 gcloud logging read \

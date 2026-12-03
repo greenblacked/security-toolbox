@@ -350,7 +350,7 @@ mean the playbook cannot be used to answer "is this host converged?".
 
 **Assuming `sensitive` protects state.** It suppresses output. The plaintext is still in state and in the plan file.
 
-**Missing `create_before_destroy` on name-unique resources.** IAM roles, security groups, target groups, and log groups collide with themselves during replacement. Without the lifecycle block the apply fails halfway; with a failed destroy you get a `deposed` object that keeps billing and keeps holding the name.
+**`create_before_destroy` on a fixed-name resource.** IAM roles, security groups, target groups and log groups with a fixed unique name collide with themselves: Terraform creates the replacement while the original still holds the name, and the apply fails halfway, which can leave a `deposed` object that keeps billing and keeps holding the name. The default destroy-then-create order avoids the collision at the price of a window with no resource. Recommend `create_before_destroy` only where the name can differ between the two objects (`name_prefix`, or a name that includes a random suffix), and flag it in review where the name is fixed. Terraform's lifecycle documentation makes the same point: it is opt-in because many remote objects have unique name requirements.
 
 **Monolithic state.** One state file for the whole estate means every plan locks every team, every apply risks everything, and blast radius is unbounded by construction.
 

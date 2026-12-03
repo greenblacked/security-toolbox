@@ -45,18 +45,21 @@ Buildx's SBOM covers the final image's filesystem, so build-time-only dependenci
 # Grype, against the stored SBOM.
 grype sbom:./sbom.syft.json --fail-on high --only-fixed --output sarif --file grype.sarif
 
-# Trivy, against the image, all three scanner families.
+# Trivy, against the image: vulnerabilities and misconfigurations, gated by severity.
 trivy image \
   --severity HIGH,CRITICAL \
   --ignore-unfixed \
-  --scanners vuln,secret,misconfig \
+  --scanners vuln,misconfig \
   --exit-code 1 \
   --format sarif --output trivy.sarif \
   IMAGE
+
+# Trivy, secrets: a separate scan with no --severity, so every detected secret blocks.
+trivy image --scanners secret --exit-code 1 IMAGE
 ```
 
 - `--only-fixed` (grype) and `--ignore-unfixed` (trivy) restrict the result to vulnerabilities someone can actually act on. Use them **in the gate command**, and run a second, un-gated scan that reports everything so the unfixable set stays visible. A blanket `--ignore-unfixed` as the only scan is how an unfixable critical goes unnoticed for a year.
-- `--scanners secret` is not optional. A leaked credential in a layer is a different class of problem from a CVE and needs a block plus a rotation, not a ticket.
+- `--scanners secret` is not optional, and it needs its own scan. `--severity` filters secret findings as well as vulnerabilities, and Trivy's built-in rules rate many credentials MEDIUM or LOW, so a `--severity HIGH,CRITICAL` gate lets those through. Run the secret scan with no `--severity` (the default includes every level). A leaked credential in a layer is a different class of problem from a CVE and needs a block plus a rotation, not a ticket.
 - `--scanners misconfig` catches Dockerfile-level defects (root user, `ADD` from a URL, missing `USER`) that a package scanner cannot see.
 - SARIF output uploads to GitHub code scanning via `github/codeql-action/upload-sarif`, which puts findings on the PR diff rather than in a job log nobody opens.
 - Trivy and grype disagree regularly, because their vulnerability database merges and their package-to-CPE matching differ. Running both and taking the union is defensible; running both and gating on the intersection is not.
@@ -66,15 +69,18 @@ trivy image \
 Two gates, deliberately at different strictness.
 
 ```yaml
-# .github/workflows/pr.yml — fast, blocks only on fixable CRITICAL
+# .github/workflows/pr.yml — fast, blocks only on fixable CRITICAL and any secret
 - name: Lint Dockerfile
   run: hadolint --failure-threshold warning Dockerfile
 
 - name: Scan (PR gate)
   run: |
     trivy image --severity CRITICAL --ignore-unfixed --exit-code 1 \
-      --scanners vuln,secret,misconfig --ignorefile .trivyignore.yaml \
+      --scanners vuln,misconfig --ignorefile .trivyignore.yaml \
       --vex ./vex/ "$IMAGE"
+    # every secret blocks, whatever its severity: no --severity on this scan
+    trivy image --scanners secret --exit-code 1 \
+      --ignorefile .trivyignore.yaml "$IMAGE"
 
 - name: Report everything else without blocking
   run: |
@@ -85,12 +91,15 @@ Two gates, deliberately at different strictness.
 ```
 
 ```yaml
-# .github/workflows/release.yml — fixable HIGH+CRITICAL, secrets, signature
+# .github/workflows/release.yml — fixable HIGH+CRITICAL, any secret, signature
 - name: Scan (release gate)
   run: |
     trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 \
-      --scanners vuln,secret,misconfig --ignorefile .trivyignore.yaml \
+      --scanners vuln,misconfig --ignorefile .trivyignore.yaml \
       --vex ./vex/ "$IMAGE@$DIGEST"
+    # every secret blocks, whatever its severity: no --severity on this scan
+    trivy image --scanners secret --exit-code 1 \
+      --ignorefile .trivyignore.yaml "$IMAGE@$DIGEST"
 
 - name: Sign and attest
   env: { COSIGN_YES: "true" }

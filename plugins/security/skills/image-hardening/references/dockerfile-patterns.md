@@ -33,13 +33,13 @@ Then hand maintenance to Renovate so the pin does not rot:
   "extends": ["config:recommended"],
   "docker": { "pinDigests": true },
   "packageRules": [
-    { "matchDatasources": ["docker"], "matchUpdateTypes": ["digest"], "automerge": true },
+    { "matchDatasources": ["docker"], "matchUpdateTypes": ["digest"], "automerge": false },
     { "matchDatasources": ["docker"], "matchUpdateTypes": ["major"], "automerge": false }
   ]
 }
 ```
 
-Digest-only bumps are safe to automerge once the release gate is in place; major base bumps are not.
+Review every base-image digest bump before it merges. The release gate's scanners look for known CVEs, secrets and misconfigurations; they do not show that a new digest came from the real publisher or that it is free of a backdoor, and signing the result afterwards makes the image look trusted. Where the base publisher signs its images or publishes provenance (distroless documents a keyless `cosign verify` identity for its images), verify that identity in CI on the Renovate PR (`cosign verify` with `--certificate-identity` and `--certificate-oidc-issuer`) and automerge only a digest bump that passes it; see `supply-chain.md`.
 
 ## Go: static binary on distroless
 
