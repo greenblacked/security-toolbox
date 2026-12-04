@@ -78,7 +78,8 @@ jobs:
   python:
     name: python security lint
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    # Allow time for runner finalization after lint and cleanup.
+    timeout-minutes: 10
     permissions:
       contents: read
     steps:
