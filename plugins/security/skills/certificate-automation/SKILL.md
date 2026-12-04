@@ -178,5 +178,5 @@ The [TLS rotation lab](/labs/tls-rotation/) checks service identity, the served 
 
 ## Reference files
 
-- `references/lifetime-schedule.md` — read when setting or explaining a renewal interval: the full CA/Browser Forum validity and domain-validation-reuse schedule with its effective dates, ballot SC-081's adoption date, and the Let's Encrypt profile and ARI figures, each with its source.
-- `references/endpoint-playbooks.md` — read once an endpoint is classified in step 2: the exact automation commands per class, and the runbook shape for an appliance that cannot run ACME at all.
+- [Lifetime schedule](references/lifetime-schedule.md) — read when setting or explaining a renewal interval: the full CA/Browser Forum validity and domain-validation-reuse schedule with its effective dates, ballot SC-081's adoption date, and the Let's Encrypt profile and ARI figures, each with its source.
+- [Endpoint playbooks](references/endpoint-playbooks.md) — read once an endpoint is classified in step 2: the exact automation commands per class, and the runbook shape for an appliance that cannot run ACME at all.

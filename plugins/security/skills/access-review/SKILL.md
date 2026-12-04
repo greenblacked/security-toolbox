@@ -244,5 +244,5 @@ a decision not to review it again.]
 
 ## Reference files
 
-- `references/evidence-queries.md` — read when gathering evidence: the last-accessed and audit-log queries for AWS, GCP, Entra ID, Kubernetes and GitHub, what each source proves and what it cannot, the reporting lag per source, and how to pick a measurement window that contains the periodic work.
-- `references/escalation-paths.md` — read when a finding is about what an identity could become rather than what it did: the escalation and weak-trust patterns described defensively, the conditions and guard rails that close each one, and the queries that surface them across an account.
+- [Evidence queries](references/evidence-queries.md) — read when gathering evidence: the last-accessed and audit-log queries for AWS, GCP, Entra ID, Kubernetes and GitHub, what each source proves and what it cannot, the reporting lag per source, and how to pick a measurement window that contains the periodic work.
+- [Escalation paths](references/escalation-paths.md) — read when a finding is about what an identity could become rather than what it did: the escalation and weak-trust patterns described defensively, the conditions and guard rails that close each one, and the queries that surface them across an account.

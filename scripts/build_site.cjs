@@ -186,8 +186,16 @@ const skillsIndex = [
 
 add('skills', 'Security skills', null, '/skills/', {markdown: skillsIndex});
 for (const skill of skills) {
-  add('skills', skill.label, skill.source, skill.url, {markdown: skill.body});
-  for (const reference of references.filter(item => item.skill === skill.name)) {
+  const files = references.filter(item => item.skill === skill.name);
+  let markdown = skill.body;
+  // Authored reference lists pair each file with its usage notes. For skills
+  // without a list, use the reference document titles.
+  if (files.length && !/^## Reference files$/m.test(markdown)) {
+    const links = files.map(file => `- [${firstHeading(file.body) || file.label}](${file.url})`);
+    markdown += '\n\n## Reference files\n\n' + links.join('\n');
+  }
+  add('skills', skill.label, skill.source, skill.url, {markdown});
+  for (const reference of files) {
     add('skills', reference.label, reference.source, reference.url, {
       markdown: reference.body, reference: true, parent: skill.url,
     });
@@ -333,33 +341,45 @@ for (const page of pages) {
   }
   const env = {source};
   const tokens = md.parse(markdown, env);
-  const ids = new Map();
-  const toc = [];
-  for (let i = 0; i < tokens.length; i++) {
-    if (page.url === '/skills/' && tokens[i].type === 'bullet_list_open') tokens[i].attrSet('role', 'list');
-    if (tokens[i].type !== 'heading_open') continue;
-    const text = inlineText(tokens[i + 1]).replace(/[`*_]/g, '');
-    const base = text.toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, '').trim().replace(/\s+/g, '-') || 'section';
-    const count = ids.get(base) || 0;
-    ids.set(base, count + 1);
-    const id = count ? `${base}-${count}` : base;
-    tokens[i].attrSet('id', id);
-    if (tokens[i].tag === 'h2') {
-      tokens[i].attrSet('tabindex', '-1');
-      toc.push([id, text]);
+  // Preserve the former reference panel fragment on the unified list.
+  if (page.group === 'skills' && !page.reference) {
+    const heading = tokens.findIndex((token, i) => token.type === 'heading_open' &&
+      token.tag === 'h2' && inlineText(tokens[i + 1]) === 'Reference files');
+    const list = tokens[heading + 3];
+    if (heading >= 0 && list?.type === 'bullet_list_open') {
+      list.attrSet('id', 'reference-title');
+      list.attrSet('class', 'reference-list');
     }
   }
-  const content = md.renderer.render(tokens, md.options, env);
-
-  // Search: the page plus one entry per H2 so a hit can deep-link to its section.
-  const sections = [];
+  const ids = new Map();
+  const toc = [];
+  const skillProcedure = page.group === 'skills' && page.url !== '/skills/' && !page.reference;
   const lead = {text: ''};
+  let currentHeading;
   let section = lead;
-  for (const token of tokens) {
-    if (token.type === 'heading_open' && token.tag === 'h2') {
-      const id = token.attrGet('id');
-      section = {id, title: toc[sections.length][1], text: ''};
-      sections.push(section);
+  for (const [index, token] of tokens.entries()) {
+    if (page.url === '/skills/' && token.type === 'bullet_list_open') token.attrSet('role', 'list');
+    if (token.type === 'heading_open') {
+      const title = inlineText(tokens[index + 1]).replace(/[`*_]/g, '');
+      const base = title.toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, '').trim().replace(/\s+/g, '-') || 'section';
+      const count = ids.get(base) || 0;
+      ids.set(base, count + 1);
+      const id = count ? `${base}-${count}` : base;
+      token.attrSet('id', id);
+      if (token.tag === 'h2') {
+        const workflow = skillProcedure && /^workflow(?:\s+\([^)]*\))?$/i.test(title);
+        currentHeading = {id, title, text: '', steps: workflow ? [] : null};
+        section = currentHeading;
+        toc.push(currentHeading);
+        token.attrSet('tabindex', '-1');
+      } else if (token.tag === 'h3' && currentHeading?.steps) {
+        section = currentHeading;
+        if (/^\d+\.\s/.test(title)) {
+          section = {id, title, text: ''};
+          currentHeading.steps.push(section);
+          token.attrSet('tabindex', '-1');
+        }
+      }
     } else if (token.type === 'inline') {
       section.text += ' ' + inlineText(token);
     } else if (token.type === 'fence' && /^(?:bash|sh|zsh|shell|console)(?:\s|$)/i.test(token.info.trim())) {
@@ -367,6 +387,10 @@ for (const page of pages) {
       section.text += ' ' + token.content.slice(0, 512);
     }
   }
+  const content = md.renderer.render(tokens, md.options, env);
+
+  // Index the page, its sections, and the numbered steps as distinct link targets.
+  const sections = toc.flatMap(({steps, ...heading}) => [heading, ...(steps || [])]);
   for (const entry of [lead, ...sections]) entry.text = plainText(entry.text);
   const description = truncate(leadParagraph(tokens) || page.label);
   searchItems.push({
@@ -405,24 +429,24 @@ for (const page of pages) {
   }
   crumbs.push(`<li><span aria-current="page">${escape(page.label)}</span></li>`);
 
-  const siblings = pages.filter(item => item.group === page.group);
-  const index = siblings.findIndex(item => item.url === page.url);
-  const previous = index > 0 ? siblings[index - 1] : null;
-  const next = index >= 0 && index < siblings.length - 1 ? siblings[index + 1] : null;
-  const pager = (previous || next) ? `<nav class="page-nav" aria-label="Previous and next pages">
-      ${previous ? `<a class="page-nav-link" href="${escape(previous.url)}" rel="prev"><span aria-hidden="true">←</span><span><small>Previous</small>${escape(previous.label)}</span></a>` : '<span></span>'}
-      ${next ? `<a class="page-nav-link next" href="${escape(next.url)}" rel="next"><span><small>Next</small>${escape(next.label)}</span><span aria-hidden="true">→</span></a>` : ''}
-    </nav>` : '';
-
-  const references_ = page.url.startsWith('/skills/') && !page.reference
-    ? references.filter(item => `/skills/${item.skill}/` === page.url)
-    : [];
-  const referenceList = references_.length
-    ? `<aside class="reference-list" aria-labelledby="reference-title">
-      <h2 id="reference-title">Reference files</h2>
-      <ul>${references_.map(item => `<li><a href="${escape(item.url)}">${escape(item.label)}</a></li>`).join('')}</ul>
-    </aside>`
-    : '';
+  let pager = '';
+  if (page.group === 'skills') {
+    if (page.url !== '/skills/') {
+      const parent = page.reference ? pages.find(item => item.url === page.parent) : null;
+      const href = parent ? parent.url : '/skills/';
+      const label = parent ? `Back to ${parent.label}` : 'All security skills';
+      pager = `<nav class="page-nav" aria-label="Return navigation"><a class="page-nav-link" href="${escape(href)}"><span aria-hidden="true">←</span>${escape(label)}</a></nav>`;
+    }
+  } else {
+    const siblings = pages.filter(item => item.group === page.group);
+    const index = siblings.findIndex(item => item.url === page.url);
+    const previous = index > 0 ? siblings[index - 1] : null;
+    const next = index >= 0 && index < siblings.length - 1 ? siblings[index + 1] : null;
+    pager = (previous || next) ? `<nav class="page-nav" aria-label="Previous and next pages">
+        ${previous ? `<a class="page-nav-link" href="${escape(previous.url)}" rel="prev"><span aria-hidden="true">←</span><span><small>Previous</small>${escape(previous.label)}</span></a>` : '<span></span>'}
+        ${next ? `<a class="page-nav-link next" href="${escape(next.url)}" rel="next"><span><small>Next</small>${escape(next.label)}</span><span aria-hidden="true">→</span></a>` : ''}
+      </nav>` : '';
+  }
 
   const updated = lastUpdated(page.source);
   const editLink = page.source && sourceRevision && page.group !== 'labs'
@@ -432,7 +456,13 @@ for (const page of pages) {
     ? `<footer class="guide-footer">${editLink}${updated ? `<span class="updated">Last updated <time datetime="${updated}">${updated}</time></span>` : ''}</footer>`
     : '';
 
-  const tocList = toc.map(([id, text]) => `<li><a href="#${escape(id)}">${escape(text)}</a></li>`).join('');
+  const tocList = toc.map(({id, title, steps}) => {
+    if (!steps?.length) return `<li><a href="#${escape(id)}">${escape(title)}</a></li>`;
+    return `<li><details class="guide-workflow"><summary>${escape(title)}</summary><ul class="guide-workflow-links">
+      <li><a href="#${escape(id)}">Workflow overview</a></li>
+      ${steps.map(step => `<li><a class="guide-workflow-step" href="#${escape(step.id)}">${escape(step.title)}</a></li>`).join('')}
+    </ul></details></li>`;
+  }).join('');
   const guideJump = toc.length
     ? `<details class="guide-jump"><summary>On this page<span class="guide-jump-section" hidden></span></summary><nav aria-label="On this page"><ul>${tocList}</ul></nav></details>`
     : '';
@@ -493,7 +523,7 @@ for (const page of pages) {
     <details class="guide-menu"><summary>Guide navigation</summary><nav aria-label="Guide navigation"><ul class="nav-groups">${nav}</ul></nav></details>
     <main id="main" tabindex="-1">
       <nav class="breadcrumb" aria-label="Breadcrumb"><ol>${crumbs.join('')}</ol></nav>
-      <article class="guide-content${articleClass}" data-reveal>${articleContent}${referenceList}</article>
+      <article class="guide-content${articleClass}" data-reveal>${articleContent}</article>
       ${footer}
       <a class="guide-top-link" href="#top">Back to top ↑</a>
       ${pager}
