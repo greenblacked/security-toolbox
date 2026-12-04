@@ -48,9 +48,18 @@ The first two are the ones people mean by "secret". The fourth is the one that l
 Delivery is where most leaks happen, because the value has to exist somewhere the process can read it.
 
 - **Environment variables are visible** in `/proc/<pid>/environ`, in crash dumps and in some framework debug pages. A file mount is better; a client that fetches at use is better still.
-- **A mounted secret is a copy.** Rotating the source does not update a file that was mounted at start. Either restart the workload or use a client that re-reads.
+- **Check how the workload reads the credential.** Kubernetes updates files in a native Secret volume asynchronously. A `subPath` mount keeps its original content, and a running process keeps its original environment variables. A process that reads a file only at startup also needs a reload or restart. [Kubernetes Secret volumes](https://kubernetes.io/docs/concepts/configuration/secret/#using-secrets-as-files-from-a-pod).
 - **Init containers that write a secret to a shared volume** leave it on disk for the life of the pod. Prefer a projected volume mounted read-only into the container that needs it.
 - **Immutable revisions keep old values.** A Cloud Run revision that embedded a secret still has it after the secret is rotated; replacing the revision is part of the rotation.
+
+### Verify a Kubernetes credential rotation
+
+For a planned rotation, keep both credentials valid while testing one replica. Record the provider's credential ID and the deployment revision in the change record. Keep credential values out of logs, tickets and probes.
+
+1. Inspect the workload manifest for `secretKeyRef`, `envFrom`, Secret volumes and `subPath`. Include workers and scheduled jobs that share the credential. For a CSI mount, check the driver's rotation configuration separately.
+2. Update a canary consumer. Reload the application if it caches file contents, or replace the pod if the value comes from its environment or a `subPath` mount.
+3. Open a fresh connection and run a read-only operation that requires authentication. An existing connection pool or a passing health probe can hide a stale credential. Where the provider exposes credential IDs, verify which ID handled the request.
+4. Roll out to the remaining consumers. Check authentication failures, job completion and provider usage of the old ID before retiring it. If the canary fails, pause the rollout and restore the previous valid configuration. During an exposure incident, recover with a fresh credential and keep the exposed one revoked.
 
 ## Dynamic credentials
 
@@ -78,7 +87,7 @@ Detection is worth more than prevention here, because the leak usually happens t
 - **A push-protection block is a signal.** Someone tried to commit a credential; that credential is probably still valid somewhere.
 
 ```bash
-# Who read this secret, and from where
+# Recent secret-access events in the active project (UTC time, principal and resource)
 gcloud logging read 'protoPayload.methodName="google.cloud.secretmanager.v1.SecretManagerService.AccessSecretVersion"' \
   --limit=20 --format='table(timestamp,protoPayload.authenticationInfo.principalEmail,protoPayload.resourceName)'
 # Secrets with no rotation configured
@@ -97,26 +106,28 @@ A rotation is finished when every consumer is provably on the new credential and
 
 In an incident, revoke first and investigate second. Removing the secret from git history revokes nothing.
 
-Three platform features make the last two steps safer than they used to be. Secret Manager supports a **delayed destruction** window per secret, so a destroyed version is disabled at once but stays recoverable while the window is open. **Custom organisation constraints** for Secret Manager can require a rotation schedule and an expiry on every secret, which turns a wiki rule into an admission-time block. The **GKE Secret Manager add-on** can push a new version into running pods, which removes the restart that used to be part of the rotation.
+Three platform features make the last two steps safer than they used to be. Secret Manager supports a **delayed destruction** window per secret, so a destroyed version is disabled at once but stays recoverable while the window is open. **Custom organisation constraints** for Secret Manager can require a rotation schedule and an expiry on every secret, which turns a wiki rule into an admission-time block. The **GKE Secret Manager add-on** can push a new version into running pods, when rotation is configured. Verify that the application reopens the file and authenticates with the replacement.
 
 ## Never
 
 - Print a secret, pass it on a command line (visible in `ps` and shell history), or echo it into a log.
 - Store the same secret in more than one place without recording that the copy exists.
-- Treat `sensitive = true` in Terraform, or a Kubernetes Secret, as encryption: both are readable by anyone with state or namespace access.
+- Treat `sensitive = true` in Terraform, or a Kubernetes Secret, as encryption: restrict access to the state backend and grant Kubernetes Secret reads only to principals that need them.
 - Rely on `noindex`, a private repository, or a deleted commit as access control.
 
 ## When a secret leaks
 
-Revoke or rotate first, then clean up: removing it from git history does not un-leak it. Disabling a key does not end the short-lived tokens already issued from it (a GCP access token minted from a service-account key stays valid until it expires, an hour by default), so also revoke sessions where the platform allows it; the [`secret-rotation`](https://github.com/greenblacked/security-toolbox/blob/main/plugins/security/skills/secret-rotation/SKILL.md) skill lists how per platform. Find every copy (CI secrets, `.env` files, Kubernetes Secrets, laptops), check access logs for use during the exposure window, and record the timeline. The [`compromise-evidence-preservation`](https://github.com/greenblacked/security-toolbox/blob/main/plugins/security/skills/compromise-evidence-preservation/SKILL.md) skill covers preserving evidence before cleanup.
+If a service-account key appears in a CI artifact, record the key ID, artifact ID, run ID and first possible exposure time in a restricted incident record. Disable the key at the issuer and restrict artifact access. Have a second responder preserve access records while containment proceeds. Uploading a replacement to Secret Manager alone leaves the exposed key usable.
 
-The sequence, in order:
+| Evidence | Decision |
+| --- | --- |
+| An artifact contained a usable key | Treat the key as exposed. Identify which identities could download the artifact during the exposure window. |
+| A principal accessed a downstream secret version | Correlate the audit event with expected workload activity. Prioritize rotation when unauthorized access is confirmed or cannot be ruled out. A shared service-account identity alone cannot identify the particular key used. |
+| The log query returned zero events | Verify Data Access logging was enabled for the service during the incident, the project and time range are correct, and retention covers the window. Record any gap as unknown. |
 
-1. **Revoke.** Disable the credential, then invalidate the sessions and tokens it minted.
-2. **Scope.** Which logs show use during the exposure window, from which addresses and which principals? That answer sets whether this is a leak or a compromise.
-3. **Preserve.** Capture the logs and the access records before rotating further, because rotation destroys the correlation you need.
-4. **Rotate everything downstream.** A leaked CI token can read every secret the job could read. Those are leaked too.
-5. **Record** the timeline, the consumers found, and the control that failed — not just the credential.
+Inventory the permissions of the exposed identity separately from those of the CI runner. Use the provider's token and session controls to contain credentials already issued, and record any residual expiry window. Test the replacement from a real consumer with a fresh connection. Before closure, assign an owner to each potentially affected downstream credential and record its disposition, the evidence used and the next review time.
+
+[Service account key management](https://docs.cloud.google.com/iam/docs/best-practices-for-managing-service-account-keys) · [Secret Manager audit events](https://docs.cloud.google.com/secret-manager/docs/audit-logging)
 
 ## Next
 
