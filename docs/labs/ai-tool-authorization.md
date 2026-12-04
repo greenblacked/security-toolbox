@@ -34,7 +34,15 @@ Put a different synthetic marker in each runbook. Warm the answer cache with an 
 
 Track the source IDs and revisions behind each reusable answer, including every source in a multi-document summary. Recheck access to all of them on reuse. When provenance is incomplete, regenerate from authorized inputs. Revocation also needs a policy for saved conversations and exports: suppress future server-side access where required and assess copies already delivered separately.
 
-If the wrong marker appears, disable the affected retrieval or cache path, preserve request IDs and access-decision records, and determine whether disclosure occurred at retrieval, generation or delivery. Retest with warm caches before restoring traffic. The worksheet uses fictional evidence; the executable exercise below covers deployment authorization.
+If the wrong marker appears, disable the affected retrieval or cache path, preserve request IDs and access-decision records, and determine whether disclosure occurred at retrieval, generation or delivery. Retest with warm caches before restoring traffic. Run the same scenario from the extracted lab kit:
+
+```bash
+python3 labs/ai-tool-authorization.py --retrieval
+```
+
+Read each output as an action followed by the source revisions eligible for delivery. Compare the cold Orders result with the warm Billing request: the latter must regenerate using B44 alone. Revocation yields an empty source list. An authorization outage also yields an empty list, with a distinct status so the operator can diagnose it. A summary derived from both teams must be regenerated if the reader loses either source. Missing provenance also forces regeneration.
+
+The simulation uses synthetic source IDs and an in-memory grant set. It tests the retrieval policy and cache decision. A deployed service also needs integration checks on the actual text sent to the model, citations returned to the client, and invalidation of saved responses.
 
 [OWASP guidance on vector and embedding weaknesses](https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/)
 

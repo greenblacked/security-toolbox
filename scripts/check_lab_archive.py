@@ -69,6 +69,18 @@ def exercise(archive):
     with TemporaryDirectory(prefix="security-toolbox-lab-kit-") as directory:
         root = Path(directory)
         archive.extractall(root, filter="data")
+        retrieval = run_lab(root, "ai-tool-authorization.py", "--retrieval")
+        if retrieval != {
+            "cold orders": ["regenerate", ["orders/O12@3"]],
+            "warm orders": ["reuse", ["orders/O12@3"]],
+            "billing reader": ["regenerate", ["billing/B44@1"]],
+            "revoked reader": ["withhold", []],
+            "authorization timeout": ["unavailable", []],
+            "mixed-source summary": ["regenerate", ["orders/O12@3"]],
+            "missing provenance": ["regenerate", ["orders/O12@3"]],
+        }:
+            raise ValueError("retrieval access or cache isolation changed")
+
         auth = run_lab(root, "ai-tool-authorization.py")
         if auth != {
             "document claims approval": "deny: no trusted grant",
