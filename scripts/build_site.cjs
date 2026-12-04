@@ -96,6 +96,9 @@ add('labs', 'Terraform policy gate', 'docs/labs/terraform-policy.md', '/labs/ter
 add('labs', 'Kubernetes workload review', 'docs/labs/kubernetes-workload.md', '/labs/kubernetes-workload/');
 add('labs', 'Verify Kubernetes Pod Security Admission', 'docs/labs/pod-security-admission.md', '/labs/pod-security-admission/');
 add('labs', 'Verify TLS certificate rotation', 'docs/labs/tls-rotation.md', '/labs/tls-rotation/');
+add('labs', 'Review AI tool authorization', 'docs/labs/ai-tool-authorization.md', '/labs/ai-tool-authorization/');
+add('labs', 'Decide when to retire a Kubernetes credential', 'docs/labs/credential-rotation.md', '/labs/credential-rotation/');
+add('labs', 'Scope a credential exposed in a CI artifact', 'docs/labs/credential-exposure.md', '/labs/credential-exposure/');
 add('labs', 'CI identity claims', 'docs/labs/ci-identity.md', '/labs/ci-identity/');
 add('labs', 'Artifact provenance gate', 'docs/labs/artifact-provenance.md', '/labs/artifact-provenance/');
 add('labs', 'Dependency remediation queue', 'docs/labs/dependency-triage.md', '/labs/dependency-triage/');
@@ -562,6 +565,13 @@ const labKitPaths = [
   'policies/opa/terraform/fixtures/plan-good.json',
   'policies/opa/terraform/fixtures/plan-bad.json',
   'labs/artifact-provenance.sh',
+  'docs/labs/ai-tool-authorization.md',
+  'labs/ai-tool-authorization.py',
+  'docs/labs/credential-rotation.md',
+  'docs/labs/credential-exposure.md',
+  'labs/credential-evidence.py',
+  'labs/fixtures/credential-rotation.json',
+  'labs/fixtures/credential-exposure.json',
   'labs/ci-identity.mjs',
   'labs/detection-regression.mjs',
   'labs/kubernetes-workload.sh',

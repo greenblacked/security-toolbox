@@ -4,6 +4,10 @@
 
 The controls here are about scope rather than intent: what the token can do, which code actually runs, and what evidence is left behind. The shorter checklist is in [`checks/github/actions-hardening.md`](https://github.com/greenblacked/security-toolbox/blob/main/checks/github/actions-hardening.md).
 
+Practice scoping an exposed credential with the [CI artifact incident](/labs/credential-exposure/).
+
+If a model reads job logs or proposes deployments, review the [AI tool authorization exercise](/labs/ai-tool-authorization/) before granting it a write credential.
+
 ## Workflow hardening patterns
 
 A workflow that can be edited by a contributor can reach a deployment credential. Set the token's reach first, then the permissions of each job:
