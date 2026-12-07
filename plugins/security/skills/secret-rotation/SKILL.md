@@ -225,5 +225,5 @@ Rotate on events regardless of the calendar: departures, vendor breach notices, 
 
 ## Reference files
 
-- `references/provider-playbooks.md` — read when you know the provider and need the exact commands: dual-credential support per provider, the create/verify/disable/delete sequence for AWS, GCP, Azure, GitHub and Kubernetes, and the fallbacks for credentials that cannot be doubled, including database passwords.
-- `references/leak-response.md` — read the moment a credential is believed exposed: the revocation-first timeline, session invalidation, the audit-log queries that scope the exposure window, the per-provider persistence checklist, and what git history rewriting does and does not achieve.
+- [Provider playbooks](references/provider-playbooks.md) — read when you know the provider and need the exact commands: dual-credential support per provider, the create/verify/disable/delete sequence for AWS, GCP, Azure, GitHub and Kubernetes, and the fallbacks for credentials that cannot be doubled, including database passwords.
+- [Leak response](references/leak-response.md) — read the moment a credential is believed exposed: the revocation-first timeline, session invalidation, the audit-log queries that scope the exposure window, the per-provider persistence checklist, and what git history rewriting does and does not achieve.

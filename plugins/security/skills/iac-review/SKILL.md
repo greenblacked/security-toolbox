@@ -362,5 +362,5 @@ mean the playbook cannot be used to answer "is this host converged?".
 
 ## Reference files
 
-- `references/plan-json.md` — the plan JSON schema field by field and a fuller `jq` cookbook. Read it when you need a query beyond the ones inline above, or when a field's meaning is load-bearing for the verdict.
-- `references/policy-as-code.md` — exact invocations for tflint, trivy, checkov, terrascan, Conftest/OPA, Sentinel, and infracost, plus a worked Rego policy denying stateful destroys. Read it when setting up or auditing the automated gate.
+- [Plan JSON](references/plan-json.md) — the plan JSON schema field by field and a fuller `jq` cookbook. Read it when you need a query beyond the ones inline above, or when a field's meaning is load-bearing for the verdict.
+- [Policy as code](references/policy-as-code.md) — exact invocations for tflint, trivy, checkov, terrascan, Conftest/OPA, Sentinel, and infracost, plus a worked Rego policy denying stateful destroys. Read it when setting up or auditing the automated gate.

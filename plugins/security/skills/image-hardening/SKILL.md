@@ -301,5 +301,5 @@ Audit of [image reference or Dockerfile path].
 
 ## Reference files
 
-- `references/dockerfile-patterns.md` — read when writing or rewriting a Dockerfile: complete worked builds for Go, Python, and Node, cache and secret and ssh mount recipes, cross-compilation and multi-arch layout, `.dockerignore`, and the hadolint config file.
-- `references/supply-chain.md` — read when wiring SBOM generation, scan gates, exceptions, signing, or admission control: the full CI job, `.trivyignore.yaml` and OpenVEX documents, cosign sign/attest/verify, Kyverno and Policy Controller policies, SLSA level requirements, and the continuous rescanning job.
+- [Dockerfile patterns](references/dockerfile-patterns.md) — read when writing or rewriting a Dockerfile: complete worked builds for Go, Python, and Node, cache and secret and ssh mount recipes, cross-compilation and multi-arch layout, `.dockerignore`, and the hadolint config file.
+- [Supply chain](references/supply-chain.md) — read when wiring SBOM generation, scan gates, exceptions, signing, or admission control: the full CI job, `.trivyignore.yaml` and OpenVEX documents, cosign sign/attest/verify, Kyverno and Policy Controller policies, SLSA level requirements, and the continuous rescanning job.
