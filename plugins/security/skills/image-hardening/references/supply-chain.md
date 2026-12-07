@@ -50,6 +50,7 @@ trivy image \
   --severity HIGH,CRITICAL \
   --ignore-unfixed \
   --scanners vuln,misconfig \
+  --image-config-scanners misconfig \
   --exit-code 1 \
   --format sarif --output trivy.sarif \
   IMAGE
@@ -62,7 +63,7 @@ trivy image --scanners secret --image-config-scanners secret --exit-code 1 IMAGE
 
 - `--only-fixed` (grype) and `--ignore-unfixed` (trivy) restrict the result to vulnerabilities someone can actually act on. Use them **in the gate command**, and run a second, un-gated scan that reports everything so the unfixable set stays visible. A blanket `--ignore-unfixed` as the only scan is how an unfixable critical goes unnoticed for a year.
 - `--scanners secret` is not optional, and it needs its own scan. `--severity` filters secret findings as well as vulnerabilities, and Trivy's built-in rules rate many credentials MEDIUM or LOW, so a `--severity HIGH,CRITICAL` gate lets those through. Run the secret scan with no `--severity` (the default includes every level). Add `--image-config-scanners secret` on the same command: Trivy scans image configuration (ENV, labels, history) for secrets only when that flag is set, and it is disabled by default. A leaked credential in a layer or in `ENV` is a different class of problem from a CVE and needs a block plus a rotation, not a ticket.
-- `--scanners misconfig` catches Dockerfile-level defects (root user, `ADD` from a URL, missing `USER`) that a package scanner cannot see.
+- `--scanners misconfig` checks IaC files embedded in the image (Kubernetes manifests, Terraform, Dockerfiles shipped in a layer). Image-configuration defects in the image itself (root user, missing `USER`, `ADD` from a URL in the build history) are checked only with `--image-config-scanners misconfig`, which is disabled by default; an image with no embedded IaC files gets no misconfiguration result at all without it. Put both flags on the gate commands.
 - SARIF output uploads to GitHub code scanning via `github/codeql-action/upload-sarif`, which puts findings on the PR diff rather than in a job log nobody opens.
 - Trivy and grype disagree regularly, because their vulnerability database merges and their package-to-CPE matching differ. Running both and taking the union is defensible; running both and gating on the intersection is not.
 
@@ -78,16 +79,19 @@ Two gates, deliberately at different strictness.
 - name: Scan (PR gate)
   run: |
     trivy image --severity CRITICAL --ignore-unfixed --exit-code 1 \
-      --scanners vuln,misconfig --ignorefile .trivyignore.yaml \
+      --scanners vuln,misconfig --image-config-scanners misconfig \
+      --ignorefile .trivyignore.yaml \
       --vex ./app.openvex.json "$IMAGE"
     # every secret blocks, whatever its severity: no --severity on this scan.
     # --image-config-scanners secret covers ENV, labels and history; --scanners secret covers layers.
     trivy image --scanners secret --image-config-scanners secret --exit-code 1 \
       --ignorefile .trivyignore.yaml "$IMAGE"
 
-- name: Report everything else without blocking
+- name: Report everything without blocking
   run: |
-    trivy image --severity MEDIUM,HIGH --exit-code 0 \
+    # no --severity and no --ignore-unfixed: this scan must show what the gate leaves out,
+    # including unfixed CRITICAL findings, so they are tracked rather than hidden.
+    trivy image --exit-code 0 \
       --format sarif --output trivy.sarif "$IMAGE"
 - uses: github/codeql-action/upload-sarif@v3
   with: { sarif_file: trivy.sarif }
@@ -98,7 +102,8 @@ Two gates, deliberately at different strictness.
 - name: Scan (release gate)
   run: |
     trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 \
-      --scanners vuln,misconfig --ignorefile .trivyignore.yaml \
+      --scanners vuln,misconfig --image-config-scanners misconfig \
+      --ignorefile .trivyignore.yaml \
       --vex ./app.openvex.json "$IMAGE@$DIGEST"
     # every secret blocks, whatever its severity: no --severity on this scan.
     # --image-config-scanners secret covers ENV, labels and history; --scanners secret covers layers.

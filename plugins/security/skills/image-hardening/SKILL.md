@@ -163,7 +163,8 @@ Multi-arch has a trap: on a single-arch runner, buildx uses QEMU emulation for t
 syft ghcr.io/OWNER/REPO:"$TAG" -o cyclonedx-json=sbom.cdx.json -o syft-json=sbom.syft.json
 grype sbom:./sbom.syft.json --fail-on high --only-fixed
 trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 \
-  --scanners vuln,misconfig --format sarif -o trivy.sarif ghcr.io/OWNER/REPO:"$TAG"
+  --scanners vuln,misconfig --image-config-scanners misconfig \
+  --format sarif -o trivy.sarif ghcr.io/OWNER/REPO:"$TAG"
 # Secrets get their own scan with no --severity: --severity filters secret findings too, and
 # Trivy rates many credential rules MEDIUM, so a HIGH,CRITICAL filter would let them through.
 # --scanners secret covers layers; --image-config-scanners secret covers ENV, labels and history
