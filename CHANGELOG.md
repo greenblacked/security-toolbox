@@ -44,6 +44,11 @@ annotated Git tag in the form `vX.Y.Z`. See [releasing a version](docs/ci.md#rel
 
 ### Changed
 
+- Publish the full `iac-review`, `image-hardening` and `secret-rotation`
+  procedures with their reference files instead of summaries. `iac-review`
+  now carries the trust gate for executing IaC tooling, the bound plan and
+  JSON artefact pair, sensitive-data handling for plans, reports and logs, and
+  protected pre-mutation state snapshots for `state mv` and `state rm`.
 - Soften the design: a 0.45rem corner radius, soft elevation on panels and code
   blocks in place of the hard offset shadow, an expo-out curve for reveals at
   620ms, and thin scrollbars on code and tables.
