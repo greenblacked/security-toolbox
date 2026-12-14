@@ -245,7 +245,7 @@ jobs:
           for ref in $(cat deployed-images.txt); do
             trivy image --severity HIGH,CRITICAL --ignore-unfixed \
               --ignorefile .trivyignore.yaml --vex ./app.openvex.json \
-              --format json --output "scan-$(echo "$ref" | tr '/:@' '_').json" "$ref" || true
+              --format json --output "scan-$(echo "$ref" | tr '/:@' '_').json" "$ref"
           done
       - name: Page on new fixable findings
         run: ./ci/diff-and-alert.sh   # compares against yesterday, alerts only on new IDs
