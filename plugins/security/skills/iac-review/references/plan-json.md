@@ -148,7 +148,7 @@ jq -r '.resource_changes[] | select(.change.replace_paths != null)
 ### Stateful destroy tripwire
 
 ```bash
-STATEFUL='db_instance|rds_cluster|s3_bucket|ebs_volume|disk|kms_key|dns_zone|eip|efs_file_system|sql_database_instance|storage_bucket'
+STATEFUL='db_instance|rds_cluster|s3_bucket|ebs_volume|disk|kms_key|dns_zone|route53_zone|eip|efs_file_system|dynamodb_table|sql_database_instance|storage_bucket|storage_account|mssql_database'
 
 jq -r --arg re "$STATEFUL" '
   .resource_changes[]
@@ -239,7 +239,9 @@ jq -r '.configuration.root_module.module_calls // {} | to_entries[]
 set -euo pipefail
 
 PLAN_JSON="${1:?usage: review.sh plan.json}"
-STATEFUL='db_instance|rds_cluster|s3_bucket|ebs_volume|disk|kms_key|dns_zone|eip|efs_file_system|sql_database_instance|storage_bucket'
+STATEFUL='db_instance|rds_cluster|s3_bucket|ebs_volume|disk|kms_key|dns_zone|route53_zone|eip|efs_file_system|dynamodb_table|sql_database_instance|storage_bucket|storage_account|mssql_database'
+# Types reviewed as holding no data. Anchored; extend only after review.
+STATELESS='^(aws_security_group_rule|aws_iam_role_policy_attachment|aws_route53_record|google_project_iam_member|google_compute_firewall|null_resource|terraform_data|random_[a-z_]+)$'
 
 echo "== plan flags"
 jq -r 'def f(k): if has(k) then (.[k]|tostring) else "n/a" end;
@@ -262,15 +264,27 @@ hits=$(jq -r --arg re "$STATEFUL" '
   | select(.change.actions | index("delete")) | select(.type | test($re))
   | .address' "$PLAN_JSON")
 
-if [[ -n "$hits" ]]; then
-  printf '%s\n' "$hits"
-  echo "BLOCKED: stateful destroy requires a named approver and a written recovery plan" >&2
+# Fail closed: a delete of a type that is neither stateful nor on the reviewed
+# stateless list also needs the approver until someone classifies the type.
+echo "== unclassified deletes"
+unclassified=$(jq -r --arg re "$STATEFUL" --arg ok "$STATELESS" '
+  .resource_changes[] | select(.mode=="managed")
+  | select(.change.actions | index("delete"))
+  | select((.type | test($re)) | not) | select((.type | test($ok)) | not)
+  | "\(.address) (\(.type))"' "$PLAN_JSON")
+
+if [[ -n "$hits" || -n "$unclassified" ]]; then
+  if [[ -n "$hits" ]]; then printf '%s\n' "$hits" | sed 's/^/stateful: /'; fi
+  if [[ -n "$unclassified" ]]; then printf '%s\n' "$unclassified" | sed 's/^/unclassified: /'; fi
+  echo "BLOCKED: stateful or unclassified destroy requires a named approver and a written recovery plan" >&2
   exit 3
 fi
 echo "none"
 ```
 
 Exit code 3 distinguishes "policy blocked this" from a generic failure, so a pipeline can route it to an approval step rather than a build-failure alert.
+
+The gate fails closed. `STATEFUL` matches types by substring and will never be complete, so the script does not treat "not matched" as safe. A delete passes only when its type is on `STATELESS`, an anchored list of types someone has reviewed as regenerable from code. Add a type there only after checking that it holds no data. Keep `STATEFUL` aligned with `stateful_types` in the [Rego policy](policy-as-code.md), which is the authoritative list when Conftest is the gate.
 
 ## Known discrepancies
 

@@ -110,13 +110,25 @@ second incident.
   what makes it visible.
 
 ```bash
-# AWS — everything this key did, then the same window by source IP
-aws cloudtrail lookup-events \
-  --lookup-attributes AttributeKey=AccessKeyId,AttributeValue=EXAMPLE_KEY_ID \
-  --start-time 2026-08-01 --end-time 2026-09-03
+# AWS — everything this key did, in every enabled Region. Event history is per Region:
+# a key used outside your default Region leaves nothing in it. Global-service events
+# (IAM, STS, CloudFront) are recorded in us-east-1, which every account has enabled.
+for region in $(aws account list-regions \
+    --region-opt-status-contains ENABLED ENABLED_BY_DEFAULT \
+    --query 'Regions[].RegionName' --output text); do
+  aws cloudtrail lookup-events --region "$region" \
+    --lookup-attributes AttributeKey=AccessKeyId,AttributeValue=EXAMPLE_KEY_ID \
+    --start-time 2026-08-01 --end-time 2026-09-03 \
+    --query 'Events[].CloudTrailEvent' --output json |
+    jq -r '.[] | fromjson | [.eventTime, .awsRegion, .eventSource, .eventName,
+                             .sourceIPAddress, .userAgent] | @tsv'
+done
 # The CLI paginates automatically (pages of up to 50; two requests per second per account
 # and Region), so no limit is needed; add --max-items only if you accept truncation.
 # Event history covers management events from the last 90 days only.
+# Prefer an organisation trail queried centrally (CloudTrail Lake or Athena over the
+# trail bucket) when one exists: it covers every Region and account in one query and
+# keeps data events. Do not declare the scope complete until every Region is covered.
 
 # GCP — every call made as the principal, including caller IP
 gcloud logging read \

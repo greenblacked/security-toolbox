@@ -132,7 +132,7 @@ jq -r '.resource_changes[] | select(.change.actions | index("delete"))
 Then run the stateful tripwire. This is a coarse regex on resource type and it is meant to be coarse — a false positive costs thirty seconds, a false negative costs a restore:
 
 ```bash
-jq -r --arg re 'db_instance|rds_cluster|s3_bucket|ebs_volume|disk|kms_key|dns_zone|eip|efs_file_system|sql_database_instance|storage_bucket' '
+jq -r --arg re 'db_instance|rds_cluster|s3_bucket|ebs_volume|disk|kms_key|dns_zone|route53_zone|eip|efs_file_system|dynamodb_table|sql_database_instance|storage_bucket|storage_account|mssql_database' '
   .resource_changes[]
   | select(.change.actions | index("delete"))
   | select(.type | test($re))

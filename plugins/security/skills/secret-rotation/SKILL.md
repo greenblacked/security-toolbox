@@ -54,7 +54,8 @@ The inventory doc is a hypothesis. Provider access logs are the ground truth: th
 Start from the provider, then reconcile against the places a secret is stored:
 
 ```bash
-# AWS: who used this key, from where, over the last 90 days
+# AWS: who used this key, from where, over the last 90 days. Event history is per Region;
+# repeat with --region for every enabled Region (see references/leak-response.md).
 aws cloudtrail lookup-events --lookup-attributes AttributeKey=AccessKeyId,AttributeValue=EXAMPLE_KEY_ID \
   --start-time 2026-06-05 \
   --query 'Events[].{time:EventTime,name:EventName,src:CloudTrailEvent}'
