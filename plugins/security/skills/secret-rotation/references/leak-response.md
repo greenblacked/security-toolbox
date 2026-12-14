@@ -225,8 +225,8 @@ Do not include the credential value in any of these messages. Reference it by id
 
 ## Closing it out
 
-Write the postmortem with the `postmortem` skill, blameless in the usual way. The
-productive questions are structural rather than personal:
+Write the postmortem with the `postmortem` skill (not in this toolbox), blameless in the
+usual way. The productive questions are structural rather than personal:
 
 - Why did a long-lived static credential exist for this workload at all, and what would
   federation or a dynamic credential have cost instead?

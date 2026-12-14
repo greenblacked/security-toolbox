@@ -158,7 +158,7 @@ When the credential is exposed, the order changes and so does the standard of pr
 
 **E. Notify.** The credential's owner, your security contact, and the provider — most have a compromised-credential process, and some will waive fraudulent usage charges if you tell them promptly. If customer data was reachable, legal decides on external notification, and the clock started at step B, not at your report.
 
-Write it up afterwards with the `postmortem` skill. The interesting question is rarely "who pushed the key" — it is why a static long-lived credential existed for a workload that could have used federation, and why detection came from where it did.
+Write it up afterwards with the `postmortem` skill (not in this toolbox). The interesting question is rarely "who pushed the key" — it is why a static long-lived credential existed for a workload that could have used federation, and why detection came from where it did.
 
 ## What to do instead of rotating
 
