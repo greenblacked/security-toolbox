@@ -167,6 +167,7 @@ const skillCatalog = {
   'Detect and respond': {
     'compromise-evidence-preservation': 'Capture and verify evidence from a suspected compromise while preserving chain of custody.',
     'detection-engineering': 'Write detection rules, test them against representative events, and measure alert volume.',
+    'intrusion-timeline': 'Rebuild what an actor did from preserved audit logs and bound the blast radius by permissions.',
   },
 };
 const catalogued = new Set(Object.values(skillCatalog).flatMap(group => Object.keys(group)));

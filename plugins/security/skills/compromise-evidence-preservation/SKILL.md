@@ -1,6 +1,6 @@
 ---
 name: compromise-evidence-preservation
-description: "Preserve evidence from a suspected compromised host, instance, container or account before containment destroys it: record contain-now versus observe-first, follow order of volatility (memory and live connections, processes, disk, then logs), isolate rather than destroy (quarantine group, standby, cordon, never reboot), capture memory with a purpose-built tool, snapshot to a forensics account, hash every artefact at capture and transfer, lock audit logs in a compliance-mode bucket, and keep a chain-of-custody sheet. Use for \"we think this server is compromised, should I shut it down\", \"snapshot before we terminate\", \"legal wants the logs preserved\", \"how do we keep evidence admissible\". Not for command and mitigation (incident-response, not in this toolbox), revoking a leaked credential (secret-rotation), analysing the preserved data (intrusion-timeline, not in this toolbox), the write-up (postmortem, not in this toolbox)."
+description: "Preserve evidence from a suspected compromised host, instance, container or account before containment destroys it: record contain-now versus observe-first, follow order of volatility (memory and live connections, processes, disk, then logs), isolate rather than destroy (quarantine group, standby, cordon, never reboot), capture memory with a purpose-built tool, snapshot to a forensics account, hash every artefact at capture and transfer, lock audit logs in a compliance-mode bucket, and keep a chain-of-custody sheet. Use for \"we think this server is compromised, should I shut it down\", \"snapshot before we terminate\", \"legal wants the logs preserved\", \"how do we keep evidence admissible\". Not for command and mitigation (incident-response, not in this toolbox), revoking a leaked credential (secret-rotation), analysing the preserved data (intrusion-timeline), the write-up (postmortem, not in this toolbox)."
 allowed-tools: "Read, Grep, Glob"
 ---
 
@@ -18,7 +18,7 @@ Only Read, Grep and Glob are pre-approved. `sha256sum` asks first because no com
 
 Use for: the first hours after a host, container, instance, workload or cloud account is suspected compromised and nobody has yet destroyed it; requests from legal or HR to preserve logs; deciding whether a machine may be shut down.
 
-Do not use for: running the incident or choosing mitigations (`incident-response`, not in this toolbox), revoking a leaked credential (`secret-rotation`), analysing what was captured (`intrusion-timeline`, not in this toolbox), or writing the review (`postmortem`, not in this toolbox).
+Do not use for: running the incident or choosing mitigations (`incident-response`, not in this toolbox), revoking a leaked credential (`secret-rotation`), analysing what was captured (`intrusion-timeline`), or writing the review (`postmortem`, not in this toolbox).
 
 ## Hard gates
 
@@ -194,7 +194,7 @@ Compute `sha256sum` on every artefact at capture, after every copy, and when it 
 
 ### 7. Hand over
 
-Hand over to `intrusion-timeline` (not in this toolbox) with the manifest, the custody sheet, the clock offsets, and the list of what was not captured and why. Restoring service is a separate decision, made after step 4 completes and the records are sealed.
+Hand over to `intrusion-timeline` with the manifest, the custody sheet, the clock offsets, and the list of what was not captured and why. Restoring service is a separate decision, made after step 4 completes and the records are sealed.
 
 ## Hand back
 

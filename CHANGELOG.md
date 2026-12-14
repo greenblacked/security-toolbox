@@ -7,6 +7,12 @@ annotated Git tag in the form `vX.Y.Z`. See [releasing a version](docs/ci.md#rel
 
 ### Added
 
+- Add the `intrusion-timeline` skill with its pivots and queries reference:
+  anchor on the earliest confirmed attacker action, follow every credential
+  hop (AWS role assumption, Google Cloud impersonation, CI OIDC federation),
+  label each row observed, inferred or assumed, and bound the blast radius by
+  permissions. Queries cover BigQuery over Cloud Audit Logs, GKE audit logs,
+  Athena over CloudTrail and the GitHub audit log.
 - Add a Supply chain guide: digest pinning, what the SLSA build and source
   tracks actually guarantee, keyless signing as an identity rather than a key,
   GitHub attestations and immutable releases, the install path where most

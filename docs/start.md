@@ -19,7 +19,7 @@ Pick a specific prevention, detection, or response claim. Define expected eviden
 
 ## 4. Detect and investigate
 
-Collect the telemetry required for priority scenarios. Check that identity, endpoint, application, and network events arrive with usable timestamps and context. When an alert fires, establish what happened, who and what is affected, and how confident you are. Escalate when the severity or uncertainty warrants it. See [detection engineering](/skills/detection-engineering/) and [compromise evidence preservation](/skills/compromise-evidence-preservation/).
+Collect the telemetry required for priority scenarios. Check that identity, endpoint, application, and network events arrive with usable timestamps and context. When an alert fires, establish what happened, who and what is affected, and how confident you are. Escalate when the severity or uncertainty warrants it. See [detection engineering](/skills/detection-engineering/), [compromise evidence preservation](/skills/compromise-evidence-preservation/) and [intrusion timeline](/skills/intrusion-timeline/).
 
 ## 5. Respond and recover
 

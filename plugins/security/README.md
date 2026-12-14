@@ -15,5 +15,6 @@ Skills adapted from [greenblacked/AI](https://github.com/greenblacked/AI) `plugi
 | `certificate-automation` | Moving a certificate estate to ACME / cert-manager / cloud-managed renewal | full + references |
 | `detection-engineering` | Writing, testing and retiring detection rules with a hypothesis, backtest and owner | full + references |
 | `compromise-evidence-preservation` | Preserving evidence from a suspected compromised host, instance, container or account before containment | full + references |
+| `intrusion-timeline` | Reconstructing what an actor did from preserved audit logs, following every credential hop, and bounding the blast radius by permissions rather than observed reads | full + references |
 
 The plugin manifest sits next to the skills in this directory. The SKILL.md files can also be followed directly as written procedures.
