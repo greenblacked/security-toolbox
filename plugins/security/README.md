@@ -4,9 +4,9 @@ Skills adapted from [greenblacked/AI](https://github.com/greenblacked/AI) `plugi
 
 | Skill | Use it for | Content |
 | --- | --- | --- |
-| `iac-review` | Terraform/OpenTofu plan review against plan JSON, blast radius first | summary |
-| `image-hardening` | Dockerfile and container image hardening | summary |
-| `secret-rotation` | Planned or incident credential rotation without outage or leftover copies | summary |
+| `iac-review` | Terraform/OpenTofu plan review against plan JSON, blast radius first | full + references |
+| `image-hardening` | Dockerfile and container image hardening | full + references |
+| `secret-rotation` | Planned or incident credential rotation without outage or leftover copies | full + references |
 | `access-review` | Least-privilege review of humans, service accounts, workload identities and CI grants, judged on last-used evidence | full + references |
 | `host-hardening` | Linux VM / bare-metal / bastion hardening against a named baseline without locking yourself out | full + references |
 | `security-review` | Reviewing a change for the vulnerability classes actually exploited (authz, injection, SSRF, secrets, supply chain) | full + references |
