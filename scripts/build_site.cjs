@@ -206,6 +206,16 @@ for (const skill of skills) {
   }
 }
 
+// Decorative paths share a 20-unit grid. The summary text names each group.
+const GROUP_ICONS = {
+  overview: 'M3 3h6v6H3z M12 3h5v6h-5z M3 12h6v5H3z M12 12h5v5h-5z',
+  guides: 'M10 5Q6 2 2 4v12q4-2 8 1 4-3 8-1V4q-4-2-8 1v12',
+  checks: 'M3 5l2 2 3-4 M11 5h6 M3 13l2 2 3-4 M11 13h6',
+  policies: 'M10 2l7 3v5q0 5-7 8-7-3-7-8V5z M7 10l2 2 4-5',
+  labs: 'M7 2h6 M8 2v6L3 16q-.5 2 2 2h10q2.5 0 2-2l-5-8V2 M6 12h8',
+  skills: 'M2 4h16v12H2z M5 8l2 2-2 2 M10 12h4',
+};
+
 const GROUP_LABELS = {
   overview: 'Overview', guides: 'Guides', checks: 'Checks', policies: 'Policies', labs: 'Labs', skills: 'Skills',
 };
@@ -416,7 +426,8 @@ for (const page of pages) {
     const links = pages.filter(item => item.group === group && !item.reference)
       .map(item => `<li><a href="${escape(item.url)}"${item.url === navCurrent ? ` aria-current="${currentValue}"` : ''}>${escape(item.label)}</a></li>`)
       .join('');
-    return `<li class="nav-group"><details${current ? ' open' : ''}><summary class="nav-group-label">${escape(groupLabel)}</summary><ul>${links}</ul></details></li>`;
+    const icon = `<svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 20 20"><path d="${GROUP_ICONS[group]}"/></svg>`;
+    return `<li class="nav-group"><details${current ? ' open' : ''}><summary class="nav-group-label">${icon}${escape(groupLabel)}</summary><ul>${links}</ul></details></li>`;
   }).join('');
 
   const crumbs = [`<li><a href="/">Home</a></li>`];
