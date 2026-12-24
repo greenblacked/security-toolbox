@@ -81,6 +81,7 @@ add('guides', 'Pipeline security gates', 'docs/pipeline-security/index.md', '/pi
 add('guides', 'Release verification', 'docs/release-trust/index.md', '/release-trust/');
 add('guides', 'Kubernetes runtime checks', 'docs/runtime-controls/index.md', '/runtime-controls/');
 add('guides', 'Vulnerability remediation', 'docs/remediation/index.md', '/remediation/');
+add('guides', 'AI assistants and agents', 'docs/ai-assistants/index.md', '/ai-assistants/');
 add('guides', 'Security engineering practice', 'docs/security-engineering/index.md', '/security-engineering/');
 
 add('checks', 'Checks', 'checks/README.md', '/checks/');
