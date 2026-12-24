@@ -13,6 +13,9 @@ annotated Git tag in the form `vX.Y.Z`. See [releasing a version](docs/ci.md#rel
   label each row observed, inferred or assumed, and bound the blast radius by
   permissions. Queries cover BigQuery over Cloud Audit Logs, GKE audit logs,
   Athena over CloudTrail and the GitHub audit log.
+- Add an AI assistants and agents guide: ten vendor-neutral design rules for
+  assistants with tools, a harmless test for each, a marker test for prompt
+  injection and a stop list for a suspected compromise.
 - Add a Supply chain guide: digest pinning, what the SLSA build and source
   tracks actually guarantee, keyless signing as an identity rather than a key,
   GitHub attestations and immutable releases, the install path where most

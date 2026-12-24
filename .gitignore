@@ -14,6 +14,7 @@ site/version.txt
 # Written by scripts/build_site.cjs from docs/, checks/, policies/ and plugins/.
 # The Markdown stays the source of truth, so a local build leaves a clean tree.
 site/about/
+site/ai-assistants/
 site/checks/
 site/cloudflare/
 site/contributing/
