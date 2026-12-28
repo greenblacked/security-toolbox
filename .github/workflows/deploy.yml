@@ -229,6 +229,26 @@ jobs:
             exit 1
           fi
           printf 'url=%s\n' "$expected_domain" >> "$GITHUB_OUTPUT"
+      - name: Verify published assets against the signed preview archive
+        env:
+          PREVIEW_URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          set -Eeuo pipefail
+          body=$(mktemp)
+          trap 'rm -f -- "$body"' EXIT
+          for asset in home.css theme.js; do
+            response=$(curl --silent --show-error --max-time 15 --retry 2 \
+              --output "$body" --write-out '%{http_code} %header{x-content-type-options}' "$PREVIEW_URL/$asset")
+            if [ "$response" != '200 nosniff' ]; then
+              echo "::error::$asset did not return HTTP 200 with X-Content-Type-Options: nosniff ($response)"
+              exit 1
+            fi
+            if ! cmp -s "site/$asset" "$body"; then
+              echo "::error::$asset differs from the signed preview archive"
+              exit 1
+            fi
+            printf 'Verified %s against the signed archive\n' "$asset"
+          done
       - name: Verify the preview lab routes and exact published archive
         env:
           # Use the same named preview as the primary smoke. The custom
