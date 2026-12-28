@@ -85,6 +85,9 @@ annotated Git tag in the form `vX.Y.Z`. See [releasing a version](docs/ci.md#rel
   flashes the dark palette.
 - Reduce the empty band above the homepage headline.
 - Give the access-review comparison table a header for its first column.
+- The `intrusion-timeline` Google Cloud persistence query now matches method
+  names in any case and includes `storage.setIamPermissions`, so IAM changes on
+  Compute Engine resources and Cloud Storage buckets are no longer missed.
 
 ## [0.1.1] - 2026-11-20
 
