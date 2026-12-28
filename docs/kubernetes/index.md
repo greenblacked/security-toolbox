@@ -215,6 +215,8 @@ Use Secret Manager via the Secret Manager CSI driver or External Secrets with Wo
 - Mount secrets as files where the application can read them at start, and prefer a client that re-reads on rotation over an environment variable that is fixed for the process lifetime.
 - `immutable: true` on Secrets that never change prevents accidental edits and reduces API server load.
 
+Practice the retirement decision with [Kubernetes rotation evidence](/labs/credential-rotation/). The exercise covers native mounts, subPath, process reloads and scheduled consumers.
+
 ## Runtime and detection
 
 Configuration stops the known-bad deployments; runtime detection catches the ones that got through.

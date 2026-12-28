@@ -5,6 +5,31 @@ annotated Git tag in the form `vX.Y.Z`. See [releasing a version](docs/ci.md#rel
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-28
+
+### Added
+
+- Add security engineering guides for pipeline security, release trust, runtime
+  controls and remediation, with a practical study plan and certification paths.
+- Add offline labs for credential exposure, Kubernetes credential rotation and
+  AI tool authorization to the downloadable lab kit.
+- Add the `intrusion-timeline` skill with queries and investigation leads for
+  Google Cloud, GKE, CloudTrail and GitHub audit logs.
+- Publish the full `iac-review`, `image-hardening` and `secret-rotation`
+  procedures with their reference files.
+
+### Changed
+
+- Redesign guide navigation for desktop and mobile, with consistent keyboard
+  focus and current page indicators in both themes.
+- Link search results directly to review steps and prioritise complete workflow
+  phrases.
+
+### Security
+
+- Replace the yanked `serde` release and vulnerable `serde_json` release in the
+  Rust checks workspace, and update `anyhow` and `clap`.
+
 ## [0.2.0] - 2026-12-01
 
 ### Added

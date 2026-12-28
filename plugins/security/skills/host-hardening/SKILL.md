@@ -181,6 +181,6 @@ Close the job with evidence, or it reopens the moment someone reboots.
 
 ## Reference files
 
-- `references/linux-baseline.md` — read when auditing against CIS or NIST or deciding which controls apply: the common controls mapped to their source, the sysctl and mount settings, the ones that break a router, a container host or a Kubernetes node, and how to record an accepted finding.
-- `references/ssh-and-access.md` — read before changing SSH, sudo, users or keys: the directives that matter and their trade-offs, the `sshd -T` verification loop, key and account hygiene, sudo rule design, and the safe fleet change sequence.
-- `references/audit-and-detection.md` — read when setting up auditd, logging or drift detection: auditd rule sets for auth and privilege escalation, log shipping and retention, the failure modes that leave a host unmonitored, and the checks that catch configuration drift.
+- [Linux baseline](references/linux-baseline.md) — read when auditing against CIS or NIST or deciding which controls apply: the common controls mapped to their source, the sysctl and mount settings, the ones that break a router, a container host or a Kubernetes node, and how to record an accepted finding.
+- [Ssh and access](references/ssh-and-access.md) — read before changing SSH, sudo, users or keys: the directives that matter and their trade-offs, the `sshd -T` verification loop, key and account hygiene, sudo rule design, and the safe fleet change sequence.
+- [Audit and detection](references/audit-and-detection.md) — read when setting up auditd, logging or drift detection: auditd rule sets for auth and privilege escalation, log shipping and retention, the failure modes that leave a host unmonitored, and the checks that catch configuration drift.
