@@ -180,6 +180,14 @@ def check(root: Path) -> list[str]:
             if fragment and target in parsed and fragment not in parsed[target].ids:
                 problems.append(f"{name}: link {href} points at a missing anchor")
 
+    # A new skill reference needs a path from its parent procedure, especially
+    # when that procedure maintains its own annotated reference list.
+    for reference in (root / "skills").glob("*/*/index.html"):
+        parent = reference.parents[1] / "index.html"
+        route = "/" + reference.parent.relative_to(root).as_posix() + "/"
+        if parent not in parsed or route not in parsed[parent].links:
+            problems.append(f"{parent.relative_to(root)}: missing link to {route}")
+
     problems.extend(check_encoding(root))
     return problems
 
