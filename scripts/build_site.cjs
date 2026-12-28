@@ -77,6 +77,11 @@ add('guides', 'GitLab CI runner isolation', 'docs/gitlab/index.md', '/gitlab/');
 add('guides', 'Cloudflare Workers deployment security', 'docs/cloudflare/index.md', '/cloudflare/');
 add('guides', 'Supply chain', 'docs/supply-chain/index.md', '/supply-chain/');
 add('guides', 'Secrets', 'docs/secrets/index.md', '/secrets/');
+add('guides', 'Pipeline security gates', 'docs/pipeline-security/index.md', '/pipeline-security/');
+add('guides', 'Release verification', 'docs/release-trust/index.md', '/release-trust/');
+add('guides', 'Kubernetes runtime checks', 'docs/runtime-controls/index.md', '/runtime-controls/');
+add('guides', 'Vulnerability remediation', 'docs/remediation/index.md', '/remediation/');
+add('guides', 'Security engineering practice', 'docs/security-engineering/index.md', '/security-engineering/');
 
 add('checks', 'Checks', 'checks/README.md', '/checks/');
 add('checks', 'GKE hardening check', 'checks/gke/README.md', '/checks/gke/');
@@ -96,6 +101,9 @@ add('labs', 'Terraform policy gate', 'docs/labs/terraform-policy.md', '/labs/ter
 add('labs', 'Kubernetes workload review', 'docs/labs/kubernetes-workload.md', '/labs/kubernetes-workload/');
 add('labs', 'Verify Kubernetes Pod Security Admission', 'docs/labs/pod-security-admission.md', '/labs/pod-security-admission/');
 add('labs', 'Verify TLS certificate rotation', 'docs/labs/tls-rotation.md', '/labs/tls-rotation/');
+add('labs', 'Review AI tool authorization', 'docs/labs/ai-tool-authorization.md', '/labs/ai-tool-authorization/');
+add('labs', 'Decide when to retire a Kubernetes credential', 'docs/labs/credential-rotation.md', '/labs/credential-rotation/');
+add('labs', 'Scope a credential exposed in a CI artifact', 'docs/labs/credential-exposure.md', '/labs/credential-exposure/');
 add('labs', 'CI identity claims', 'docs/labs/ci-identity.md', '/labs/ci-identity/');
 add('labs', 'Artifact provenance gate', 'docs/labs/artifact-provenance.md', '/labs/artifact-provenance/');
 add('labs', 'Dependency remediation queue', 'docs/labs/dependency-triage.md', '/labs/dependency-triage/');
@@ -164,6 +172,7 @@ const skillCatalog = {
   'Detect and respond': {
     'compromise-evidence-preservation': 'Capture and verify evidence from a suspected compromise while preserving chain of custody.',
     'detection-engineering': 'Write detection rules, test them against representative events, and measure alert volume.',
+    'intrusion-timeline': 'Rebuild what an actor did from preserved audit logs and bound the blast radius by permissions.',
   },
 };
 const catalogued = new Set(Object.values(skillCatalog).flatMap(group => Object.keys(group)));
@@ -186,13 +195,31 @@ const skillsIndex = [
 
 add('skills', 'Security skills', null, '/skills/', {markdown: skillsIndex});
 for (const skill of skills) {
-  add('skills', skill.label, skill.source, skill.url, {markdown: skill.body});
-  for (const reference of references.filter(item => item.skill === skill.name)) {
+  const files = references.filter(item => item.skill === skill.name);
+  let markdown = skill.body;
+  // Authored reference lists pair each file with its usage notes. For skills
+  // without a list, use the reference document titles.
+  if (files.length && !/^## Reference files$/m.test(markdown)) {
+    const links = files.map(file => `- [${firstHeading(file.body) || file.label}](${file.url})`);
+    markdown += '\n\n## Reference files\n\n' + links.join('\n');
+  }
+  add('skills', skill.label, skill.source, skill.url, {markdown});
+  for (const reference of files) {
     add('skills', reference.label, reference.source, reference.url, {
       markdown: reference.body, reference: true, parent: skill.url,
     });
   }
 }
+
+// Decorative paths share a 20-unit grid. The summary text names each group.
+const GROUP_ICONS = {
+  overview: 'M3 3h6v6H3z M12 3h5v6h-5z M3 12h6v5H3z M12 12h5v5h-5z',
+  guides: 'M10 5Q6 2 2 4v12q4-2 8 1 4-3 8-1V4q-4-2-8 1v12',
+  checks: 'M3 5l2 2 3-4 M11 5h6 M3 13l2 2 3-4 M11 13h6',
+  policies: 'M10 2l7 3v5q0 5-7 8-7-3-7-8V5z M7 10l2 2 4-5',
+  labs: 'M7 2h6 M8 2v6L3 16q-.5 2 2 2h10q2.5 0 2-2l-5-8V2 M6 12h8',
+  skills: 'M2 4h16v12H2z M5 8l2 2-2 2 M10 12h4',
+};
 
 const GROUP_LABELS = {
   overview: 'Overview', guides: 'Guides', checks: 'Checks', policies: 'Policies', labs: 'Labs', skills: 'Skills',
@@ -333,33 +360,45 @@ for (const page of pages) {
   }
   const env = {source};
   const tokens = md.parse(markdown, env);
-  const ids = new Map();
-  const toc = [];
-  for (let i = 0; i < tokens.length; i++) {
-    if (page.url === '/skills/' && tokens[i].type === 'bullet_list_open') tokens[i].attrSet('role', 'list');
-    if (tokens[i].type !== 'heading_open') continue;
-    const text = inlineText(tokens[i + 1]).replace(/[`*_]/g, '');
-    const base = text.toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, '').trim().replace(/\s+/g, '-') || 'section';
-    const count = ids.get(base) || 0;
-    ids.set(base, count + 1);
-    const id = count ? `${base}-${count}` : base;
-    tokens[i].attrSet('id', id);
-    if (tokens[i].tag === 'h2') {
-      tokens[i].attrSet('tabindex', '-1');
-      toc.push([id, text]);
+  // Preserve the former reference panel fragment on the unified list.
+  if (page.group === 'skills' && !page.reference) {
+    const heading = tokens.findIndex((token, i) => token.type === 'heading_open' &&
+      token.tag === 'h2' && inlineText(tokens[i + 1]) === 'Reference files');
+    const list = tokens[heading + 3];
+    if (heading >= 0 && list?.type === 'bullet_list_open') {
+      list.attrSet('id', 'reference-title');
+      list.attrSet('class', 'reference-list');
     }
   }
-  const content = md.renderer.render(tokens, md.options, env);
-
-  // Search: the page plus one entry per H2 so a hit can deep-link to its section.
-  const sections = [];
+  const ids = new Map();
+  const toc = [];
+  const skillProcedure = page.group === 'skills' && page.url !== '/skills/' && !page.reference;
   const lead = {text: ''};
+  let currentHeading;
   let section = lead;
-  for (const token of tokens) {
-    if (token.type === 'heading_open' && token.tag === 'h2') {
-      const id = token.attrGet('id');
-      section = {id, title: toc[sections.length][1], text: ''};
-      sections.push(section);
+  for (const [index, token] of tokens.entries()) {
+    if (page.url === '/skills/' && token.type === 'bullet_list_open') token.attrSet('role', 'list');
+    if (token.type === 'heading_open') {
+      const title = inlineText(tokens[index + 1]).replace(/[`*_]/g, '');
+      const base = title.toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, '').trim().replace(/\s+/g, '-') || 'section';
+      const count = ids.get(base) || 0;
+      ids.set(base, count + 1);
+      const id = count ? `${base}-${count}` : base;
+      token.attrSet('id', id);
+      if (token.tag === 'h2') {
+        const workflow = skillProcedure && /^workflow(?:\s+\([^)]*\))?$/i.test(title);
+        currentHeading = {id, title, text: '', steps: workflow ? [] : null};
+        section = currentHeading;
+        toc.push(currentHeading);
+        token.attrSet('tabindex', '-1');
+      } else if (token.tag === 'h3' && currentHeading?.steps) {
+        section = currentHeading;
+        if (/^\d+\.\s/.test(title)) {
+          section = {id, title, text: ''};
+          currentHeading.steps.push(section);
+          token.attrSet('tabindex', '-1');
+        }
+      }
     } else if (token.type === 'inline') {
       section.text += ' ' + inlineText(token);
     } else if (token.type === 'fence' && /^(?:bash|sh|zsh|shell|console)(?:\s|$)/i.test(token.info.trim())) {
@@ -367,6 +406,10 @@ for (const page of pages) {
       section.text += ' ' + token.content.slice(0, 512);
     }
   }
+  const content = md.renderer.render(tokens, md.options, env);
+
+  // Index the page, its sections, and the numbered steps as distinct link targets.
+  const sections = toc.flatMap(({steps, ...heading}) => [heading, ...(steps || [])]);
   for (const entry of [lead, ...sections]) entry.text = plainText(entry.text);
   const description = truncate(leadParagraph(tokens) || page.label);
   searchItems.push({
@@ -388,7 +431,8 @@ for (const page of pages) {
     const links = pages.filter(item => item.group === group && !item.reference)
       .map(item => `<li><a href="${escape(item.url)}"${item.url === navCurrent ? ` aria-current="${currentValue}"` : ''}>${escape(item.label)}</a></li>`)
       .join('');
-    return `<li class="nav-group"><details${current ? ' open' : ''}><summary class="nav-group-label">${escape(groupLabel)}</summary><ul>${links}</ul></details></li>`;
+    const icon = `<svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 20 20"><path d="${GROUP_ICONS[group]}"/></svg>`;
+    return `<li class="nav-group"><details${current ? ' open' : ''}><summary class="nav-group-label">${icon}${escape(groupLabel)}</summary><ul>${links}</ul></details></li>`;
   }).join('');
 
   const crumbs = [`<li><a href="/">Home</a></li>`];
@@ -405,24 +449,24 @@ for (const page of pages) {
   }
   crumbs.push(`<li><span aria-current="page">${escape(page.label)}</span></li>`);
 
-  const siblings = pages.filter(item => item.group === page.group);
-  const index = siblings.findIndex(item => item.url === page.url);
-  const previous = index > 0 ? siblings[index - 1] : null;
-  const next = index >= 0 && index < siblings.length - 1 ? siblings[index + 1] : null;
-  const pager = (previous || next) ? `<nav class="page-nav" aria-label="Previous and next pages">
-      ${previous ? `<a class="page-nav-link" href="${escape(previous.url)}" rel="prev"><span aria-hidden="true">←</span><span><small>Previous</small>${escape(previous.label)}</span></a>` : '<span></span>'}
-      ${next ? `<a class="page-nav-link next" href="${escape(next.url)}" rel="next"><span><small>Next</small>${escape(next.label)}</span><span aria-hidden="true">→</span></a>` : ''}
-    </nav>` : '';
-
-  const references_ = page.url.startsWith('/skills/') && !page.reference
-    ? references.filter(item => `/skills/${item.skill}/` === page.url)
-    : [];
-  const referenceList = references_.length
-    ? `<aside class="reference-list" aria-labelledby="reference-title">
-      <h2 id="reference-title">Reference files</h2>
-      <ul>${references_.map(item => `<li><a href="${escape(item.url)}">${escape(item.label)}</a></li>`).join('')}</ul>
-    </aside>`
-    : '';
+  let pager = '';
+  if (page.group === 'skills') {
+    if (page.url !== '/skills/') {
+      const parent = page.reference ? pages.find(item => item.url === page.parent) : null;
+      const href = parent ? parent.url : '/skills/';
+      const label = parent ? `Back to ${parent.label}` : 'All security skills';
+      pager = `<nav class="page-nav" aria-label="Return navigation"><a class="page-nav-link" href="${escape(href)}"><span aria-hidden="true">←</span>${escape(label)}</a></nav>`;
+    }
+  } else {
+    const siblings = pages.filter(item => item.group === page.group);
+    const index = siblings.findIndex(item => item.url === page.url);
+    const previous = index > 0 ? siblings[index - 1] : null;
+    const next = index >= 0 && index < siblings.length - 1 ? siblings[index + 1] : null;
+    pager = (previous || next) ? `<nav class="page-nav" aria-label="Previous and next pages">
+        ${previous ? `<a class="page-nav-link" href="${escape(previous.url)}" rel="prev"><span aria-hidden="true">←</span><span><small>Previous</small>${escape(previous.label)}</span></a>` : '<span></span>'}
+        ${next ? `<a class="page-nav-link next" href="${escape(next.url)}" rel="next"><span><small>Next</small>${escape(next.label)}</span><span aria-hidden="true">→</span></a>` : ''}
+      </nav>` : '';
+  }
 
   const updated = lastUpdated(page.source);
   const editLink = page.source && sourceRevision && page.group !== 'labs'
@@ -432,7 +476,13 @@ for (const page of pages) {
     ? `<footer class="guide-footer">${editLink}${updated ? `<span class="updated">Last updated <time datetime="${updated}">${updated}</time></span>` : ''}</footer>`
     : '';
 
-  const tocList = toc.map(([id, text]) => `<li><a href="#${escape(id)}">${escape(text)}</a></li>`).join('');
+  const tocList = toc.map(({id, title, steps}) => {
+    if (!steps?.length) return `<li><a href="#${escape(id)}">${escape(title)}</a></li>`;
+    return `<li><details class="guide-workflow"><summary>${escape(title)}</summary><ul class="guide-workflow-links">
+      <li><a href="#${escape(id)}">Workflow overview</a></li>
+      ${steps.map(step => `<li><a class="guide-workflow-step" href="#${escape(step.id)}">${escape(step.title)}</a></li>`).join('')}
+    </ul></details></li>`;
+  }).join('');
   const guideJump = toc.length
     ? `<details class="guide-jump"><summary>On this page<span class="guide-jump-section" hidden></span></summary><nav aria-label="On this page"><ul>${tocList}</ul></nav></details>`
     : '';
@@ -493,7 +543,7 @@ for (const page of pages) {
     <details class="guide-menu"><summary>Guide navigation</summary><nav aria-label="Guide navigation"><ul class="nav-groups">${nav}</ul></nav></details>
     <main id="main" tabindex="-1">
       <nav class="breadcrumb" aria-label="Breadcrumb"><ol>${crumbs.join('')}</ol></nav>
-      <article class="guide-content${articleClass}" data-reveal>${articleContent}${referenceList}</article>
+      <article class="guide-content${articleClass}" data-reveal>${articleContent}</article>
       ${footer}
       <a class="guide-top-link" href="#top">Back to top ↑</a>
       ${pager}
@@ -532,6 +582,13 @@ const labKitPaths = [
   'policies/opa/terraform/fixtures/plan-good.json',
   'policies/opa/terraform/fixtures/plan-bad.json',
   'labs/artifact-provenance.sh',
+  'docs/labs/ai-tool-authorization.md',
+  'labs/ai-tool-authorization.py',
+  'docs/labs/credential-rotation.md',
+  'docs/labs/credential-exposure.md',
+  'labs/credential-evidence.py',
+  'labs/fixtures/credential-rotation.json',
+  'labs/fixtures/credential-exposure.json',
   'labs/ci-identity.mjs',
   'labs/detection-regression.mjs',
   'labs/kubernetes-workload.sh',

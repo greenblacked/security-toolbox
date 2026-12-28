@@ -279,5 +279,5 @@ Whoever runs it rotates, and it is announced in the same channel each week. A tr
 
 ## Reference files
 
-- `references/reachability.md` — read when deciding whether a specific finding can actually be reached: what `govulncheck` proves and what it misses, the npm and Python procedures in full, Java and Rust, binary versus source analysis, and the manual call-path trace for when no tool covers your case.
-- `references/scoring-signals.md` — read before ranking a queue or arguing about a score: CVSS base, threat and environmental metrics and who publishes which, EPSS interpretation and thresholds, CISA KEV and its due dates, why GHSA, OSV and NVD disagree, and the combined ordering table with worked examples.
+- [Reachability](references/reachability.md) — read when deciding whether a specific finding can actually be reached: what `govulncheck` proves and what it misses, the npm and Python procedures in full, Java and Rust, binary versus source analysis, and the manual call-path trace for when no tool covers your case.
+- [Scoring signals](references/scoring-signals.md) — read before ranking a queue or arguing about a score: CVSS base, threat and environmental metrics and who publishes which, EPSS interpretation and thresholds, CISA KEV and its due dates, why GHSA, OSV and NVD disagree, and the combined ordering table with worked examples.
