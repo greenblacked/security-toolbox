@@ -1,7 +1,7 @@
 // Keep both responsive contents lists in sync with the section in view.
 (() => {
   const inlineContents = document.querySelector('.guide-jump');
-  const summary = inlineContents?.querySelector('summary');
+  const sectionLabel = inlineContents?.querySelector('.guide-jump-section');
   const linksByHeading = new Map();
   for (const link of document.querySelectorAll('.guide-jump a, .guide-toc a')) {
     const heading = document.getElementById(link.getAttribute('href').slice(1));
@@ -10,9 +10,9 @@
     linksByHeading.get(heading).push(link);
   }
 
-  for (const disclosure of [document.querySelector('.guide-menu'), inlineContents]) {
-    disclosure?.addEventListener('keydown', event => {
-      if (event.key !== 'Escape' || !disclosure.open) return;
+  for (const disclosure of document.querySelectorAll('.guide-menu, .guide-jump, .guide-workflow')) {
+    disclosure.addEventListener('keydown', event => {
+      if (event.defaultPrevented || event.key !== 'Escape' || !disclosure.open) return;
       event.preventDefault();
       disclosure.open = false;
       disclosure.querySelector('summary').focus();
@@ -42,7 +42,12 @@
 
   const headings = [...linksByHeading.keys()].reverse();
   let activeHeading;
+  let activeWorkflow;
   let frame;
+
+  function openWorkflow(links) {
+    for (const link of links) link.closest('.guide-workflow').open = true;
+  }
 
   function updateSection() {
     frame = undefined;
@@ -52,13 +57,18 @@
     const atEnd = scrollY > 0 && scrollY + clientHeight >= scrollHeight - 1;
     const heading = atEnd ? headings[0] : headings.find(item => item.getBoundingClientRect().top <= offset + 1);
     if (heading === activeHeading) return;
+    const links = linksByHeading.get(heading);
     linksByHeading.get(activeHeading)?.forEach(link => link.removeAttribute('aria-current'));
-    linksByHeading.get(heading)?.forEach(link => link.setAttribute('aria-current', 'location'));
+    links?.forEach(link => link.setAttribute('aria-current', 'location'));
     activeHeading = heading;
-    if (summary) {
-      const section = summary.querySelector('.guide-jump-section');
-      section.textContent = heading?.textContent.trim() || '';
-      section.hidden = !heading;
+    const isStep = links?.[0].classList.contains('guide-workflow-step');
+    const workflow = isStep ? links[0].closest('.guide-workflow') : null;
+    if (workflow && activeWorkflow !== workflow) openWorkflow(links);
+    activeWorkflow = workflow;
+    if (sectionLabel) {
+      const title = heading?.textContent.trim() || '';
+      sectionLabel.textContent = isStep ? title.replace(/^(\d+)\.\s+/, 'Step $1. ') : title;
+      sectionLabel.hidden = !heading;
     }
   }
 
@@ -78,7 +88,11 @@
     addEventListener('scroll', scheduleSectionUpdate, {passive: true});
     addEventListener('resize', scheduleSectionUpdate);
     addEventListener('pageshow', scheduleSectionUpdate);
-    addEventListener('hashchange', scheduleSectionUpdate);
+    addEventListener('hashchange', () => {
+      const links = linksByHeading.get(document.querySelector(':target'));
+      if (links?.[0].classList.contains('guide-workflow-step')) openWorkflow(links);
+      scheduleSectionUpdate();
+    });
     scheduleSectionUpdate();
   }
 })();
