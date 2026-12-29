@@ -9,6 +9,8 @@ annotated Git tag in the form `vX.Y.Z`. See [releasing a version](docs/ci.md#rel
 
 - `Production drift`, a daily job that compares the production `version.txt`
   against the newest release tag.
+- `PR footer`, a workflow that removes a trailing tool-attribution footer from
+  pull request descriptions.
 
 ### Changed
 
