@@ -236,15 +236,30 @@ jobs:
           set -Eeuo pipefail
           body=$(mktemp)
           trap 'rm -f -- "$body"' EXIT
+          # The previous version can still be served just after an upload, so retry.
           for asset in home.css theme.js; do
-            response=$(curl --silent --show-error --max-time 15 --retry 2 \
-              --output "$body" --write-out '%{http_code} %header{x-content-type-options}' "$PREVIEW_URL/$asset")
-            if [ "$response" != '200 nosniff' ]; then
-              echo "::error::$asset did not return HTTP 200 with X-Content-Type-Options: nosniff ($response)"
-              exit 1
-            fi
-            if ! cmp -s "site/$asset" "$body"; then
-              echo "::error::$asset differs from the signed preview archive"
+            verified=false
+            attempt=0
+            for delay in 0 2 4 8 16; do
+              sleep "$delay"
+              attempt=$((attempt + 1))
+              if ! response=$(curl --silent --show-error --max-time 15 \
+                --output "$body" --write-out '%{http_code} %header{x-content-type-options}' "$PREVIEW_URL/$asset"); then
+                problem="could not be fetched"
+              elif [ "$response" != '200 nosniff' ]; then
+                problem="did not return HTTP 200 with X-Content-Type-Options: nosniff ($response)"
+              elif ! cmp -s "site/$asset" "$body"; then
+                expected=$(sha256sum "site/$asset")
+                served=$(sha256sum "$body")
+                problem="differs from the signed preview archive (expected sha256:${expected%% *}, served sha256:${served%% *})"
+              else
+                verified=true
+                break
+              fi
+              echo "::warning::$asset $problem (attempt $attempt/5)"
+            done
+            if [ "$verified" != true ]; then
+              echo "::error::$asset $problem"
               exit 1
             fi
             printf 'Verified %s against the signed archive\n' "$asset"

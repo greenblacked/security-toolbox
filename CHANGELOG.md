@@ -9,6 +9,8 @@ annotated Git tag in the form `vX.Y.Z`. See [releasing a version](docs/ci.md#rel
 
 - `Production drift`, a daily job that compares the production `version.txt`
   against the newest release tag.
+- `PR footer`, a workflow that removes a trailing tool-attribution footer from
+  pull request descriptions.
 
 ### Changed
 
@@ -25,6 +27,9 @@ annotated Git tag in the form `vX.Y.Z`. See [releasing a version](docs/ci.md#rel
 - The `intrusion-timeline` Google Cloud persistence query now matches method
   names in any case and includes `storage.setIamPermissions`, so IAM changes on
   Compute Engine resources and Cloud Storage buckets are no longer missed.
+- Preview deployment checks of the lab archive, `home.css` and `theme.js` retry
+  a few times, so a briefly stale response after an upload no longer fails the
+  run. A mismatch that persists still fails.
 
 ## [0.3.0] - 2026-12-28
 

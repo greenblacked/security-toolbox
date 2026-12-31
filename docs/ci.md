@@ -24,6 +24,10 @@ Release also accepts a manually pushed tag or manual dispatch on a tag, validate
 
 `Production drift` runs daily on the default branch and compares `/version.txt` against the newest release tag, so a release that never ran cannot leave production silently stale. A 403 from the zone is reported as a notice rather than a failure, for the same Bot Fight Mode reason.
 
+## Pull request descriptions
+
+The `PR footer` workflow removes a trailing tool-attribution footer from a same-repository pull request description when it is opened or changed. A push to `dev`, `stage` or `main` sweeps the 30 most recently updated pull requests in any state.
+
 ## Verified preview artifacts
 
 The preview build job signs the final site archive after writing the revision
