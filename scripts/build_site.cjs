@@ -83,6 +83,7 @@ add('guides', 'Kubernetes runtime checks', 'docs/runtime-controls/index.md', '/r
 add('guides', 'Vulnerability remediation', 'docs/remediation/index.md', '/remediation/');
 add('guides', 'AI assistants and agents', 'docs/ai-assistants/index.md', '/ai-assistants/');
 add('guides', 'Security engineering practice', 'docs/security-engineering/index.md', '/security-engineering/');
+add('guides', 'Worked security examples', 'docs/worked-examples/index.md', '/worked-examples/');
 
 add('checks', 'Checks', 'checks/README.md', '/checks/');
 add('checks', 'GKE hardening check', 'checks/gke/README.md', '/checks/gke/');
