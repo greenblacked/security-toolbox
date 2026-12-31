@@ -1031,8 +1031,15 @@ html:has(#site-search[open]) { overflow: hidden; }
 .finding:has([value="kubernetes"]:checked) .finding-actions,
 .finding:has([value="actions"]:checked) .finding-kubernetes { display: none; }
 
-.site-header .site-nav[hidden], .menu-toggle[hidden] { display: none; }
-.menu-toggle { min-height: var(--target); padding-inline: .6rem; }
+.menu-toggle {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--target);
+  height: var(--target);
+  padding: 0;
+}
+.menu-toggle[hidden], .menu-scrim { display: none; }
 .menu-toggle, .guide-search {
   border: 1px solid var(--control-line);
   border-radius: var(--radius);
@@ -1040,4 +1047,153 @@ html:has(#site-search[open]) { overflow: hidden; }
   color: var(--ink);
   font: 600 .9rem var(--sans);
   cursor: pointer;
+}
+.menu-toggle:hover, .menu-toggle[aria-expanded="true"] { border-color: var(--accent); }
+
+/* Three bars that fold into a cross while the panel is open. */
+.menu-bars, .menu-bars::before, .menu-bars::after {
+  display: block;
+  width: 1.25rem;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+}
+.menu-bars { position: relative; }
+.menu-bars::before, .menu-bars::after { content: ""; position: absolute; left: 0; }
+.menu-bars::before { transform: translateY(-6px); }
+.menu-bars::after { transform: translateY(6px); }
+.menu-toggle[aria-expanded="true"] .menu-bars { background: transparent; }
+.menu-toggle[aria-expanded="true"] .menu-bars::before { background: var(--ink); transform: rotate(45deg); }
+.menu-toggle[aria-expanded="true"] .menu-bars::after { background: var(--ink); transform: rotate(-45deg); }
+
+@media (forced-colors: active) {
+  .menu-bars, .menu-bars::before, .menu-bars::after { forced-color-adjust: none; background: ButtonText; }
+  .menu-toggle[aria-expanded="true"] .menu-bars { background: transparent; }
+  .menu-toggle[aria-expanded="true"] .menu-bars::before,
+  .menu-toggle[aria-expanded="true"] .menu-bars::after { background: ButtonText; }
+}
+
+/* Small screens: the navigation is a panel laid over the page under the header. */
+@media screen and (max-width: 37rem) {
+  .site-header.has-menu { position: relative; z-index: 10; }
+  .scroll-progress { z-index: 11; }
+  .skip { z-index: 12; }
+  html:has(.site-nav.is-open) { overflow: hidden; }
+  body:has(.site-nav.is-open) .to-top { display: none; }
+  .menu-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 9;
+    background: var(--overlay);
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+  }
+  .site-header.has-menu .site-nav {
+    position: absolute;
+    inset: 100% 0 auto;
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 0;
+    max-height: calc(100vh - 4.75rem);
+    max-height: calc(100dvh - 4.75rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--space-1) max(var(--space-3), env(safe-area-inset-right))
+      var(--space-3) max(var(--space-3), env(safe-area-inset-left));
+    border-block: 1px solid var(--line);
+    background: var(--panel);
+    box-shadow: var(--dialog-shadow);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-.6rem);
+  }
+  .site-header.has-menu .site-nav.is-open, .menu-scrim.is-open {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+  .site-header.has-menu .site-nav a {
+    flex: none;
+    justify-content: flex-start;
+    min-height: 3rem;
+    padding: var(--space-1) var(--space-2);
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+    font-size: 1rem;
+    text-align: start;
+  }
+  .site-header.has-menu .site-nav a[aria-current="page"] {
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+    box-shadow: inset 3px 0 var(--accent);
+  }
+  .site-header.has-menu .site-nav a:active { background: var(--panel-hover); }
+  .site-nav #theme-toggle {
+    flex: none;
+    min-height: 3rem;
+    margin-block-start: var(--space-2);
+    background: var(--inset);
+    font-weight: 600;
+  }
+  .site-nav #theme-toggle::before { content: "Theme: "; color: var(--muted); }
+}
+
+@media screen and (max-width: 37rem) and (prefers-reduced-motion: no-preference) {
+  .menu-bars, .menu-bars::before, .menu-bars::after {
+    transition: transform var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out);
+  }
+  /* The delayed visibility keeps the panel painted until it has faded out. */
+  .site-header.is-animated .site-nav {
+    transition: opacity var(--motion-fast) var(--ease-out),
+      transform var(--motion-fast) var(--ease-out),
+      visibility 0s linear var(--motion-fast);
+  }
+  .site-header.is-animated .site-nav.is-open {
+    transition: opacity var(--motion-base) var(--ease-smooth),
+      transform var(--motion-base) var(--ease-smooth);
+  }
+  .menu-scrim {
+    transition: opacity var(--motion-fast) var(--ease-out), visibility 0s linear var(--motion-fast);
+  }
+  .menu-scrim.is-open { transition: opacity var(--motion-base) var(--ease-out); }
+  .site-nav.is-open > * { animation: menu-item-in var(--motion-base) var(--ease-smooth) backwards; }
+  .site-nav.is-open > :nth-child(2) { animation-delay: 30ms; }
+  .site-nav.is-open > :nth-child(3) { animation-delay: 60ms; }
+  .site-nav.is-open > :nth-child(4) { animation-delay: 90ms; }
+  .site-nav.is-open > :nth-child(5) { animation-delay: 120ms; }
+  .site-nav.is-open > :nth-child(6) { animation-delay: 150ms; }
+  .site-nav.is-open > :nth-child(n+7) { animation-delay: 180ms; }
+}
+@keyframes menu-item-in {
+  from { opacity: 0; transform: translateY(-.4rem); }
+}
+
+/* Pressed feedback for touch, where there is no hover to answer a tap. */
+@media (pointer: coarse) {
+  .guide:active, #guides .guide:active, .tool-panel li a:active,
+  .skill-preview a:active, .skill-catalog > ul a:active { background: var(--panel-hover); }
+}
+@media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  .button:active, .button.primary:active, .menu-toggle:active, .to-top.is-shown:active,
+  .guide:active, .tool-panel li a:active, .skill-preview a:active,
+  .skill-catalog > ul a:active { transform: scale(.98); }
+}
+
+/* Home sections ease in as they scroll into view. Browsers without scroll-driven
+   animations skip this block and show everything as it is. */
+@supports (animation-timeline: view()) {
+  @media screen and (max-width: 37rem) and (prefers-reduced-motion: no-preference) {
+    main > .section > * {
+      animation: section-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 7rem;
+    }
+    @keyframes section-reveal {
+      from { opacity: .2; transform: translateY(1rem); }
+    }
+  }
 }

@@ -7,40 +7,71 @@
   const actions = document.querySelector('.header-actions');
   if (nav && actions) {
     const compact = matchMedia('(max-width: 37rem)');
+    const header = nav.closest('.site-header');
     const theme = actions.querySelector('#theme-toggle');
     const menu = document.createElement('button');
     menu.type = 'button';
-    menu.className = 'repo-link menu-toggle';
-    menu.textContent = 'Menu';
+    menu.className = 'menu-toggle';
+    menu.setAttribute('aria-label', 'Menu');
+    const bars = document.createElement('span');
+    bars.className = 'menu-bars';
+    bars.setAttribute('aria-hidden', 'true');
+    menu.append(bars);
+    const scrim = document.createElement('div');
+    scrim.className = 'menu-scrim';
+    scrim.setAttribute('aria-hidden', 'true');
     nav.id = 'main-navigation';
     menu.setAttribute('aria-controls', nav.id);
     actions.append(menu);
+    document.body.append(scrim);
+    // The class switches the nav from its in-flow layout to the overlay panel,
+    // so without this script the links stay visible.
+    header.classList.add('has-menu');
 
+    const isOpen = () => menu.getAttribute('aria-expanded') === 'true';
     function showMenu(open) {
-      nav.hidden = compact.matches && !open;
+      nav.classList.toggle('is-open', open);
+      scrim.classList.toggle('is-open', open);
       menu.setAttribute('aria-expanded', String(open));
     }
     function resizeMenu() {
       const focused = document.activeElement;
       menu.hidden = !compact.matches;
       if (theme) (compact.matches ? nav : actions).append(theme);
+      // Transitions are armed by the first tap, so a load or resize never animates.
+      header.classList.remove('is-animated');
       showMenu(false);
       if (compact.matches && nav.contains(focused)) menu.focus();
       else if (!compact.matches && focused === menu) nav.querySelector('a')?.focus();
     }
-    menu.addEventListener('click', () => showMenu(nav.hidden));
-    nav.parentElement.addEventListener('keydown', event => {
-      if (compact.matches && !nav.hidden && event.key === 'Escape') {
-        showMenu(false);
-        menu.focus();
-      }
+    menu.addEventListener('click', () => {
+      header.classList.add('is-animated');
+      showMenu(!isOpen());
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || event.defaultPrevented || !isOpen() ||
+          document.querySelector('dialog[open]')) return;
+      showMenu(false);
+      menu.focus();
     });
     nav.addEventListener('click', event => {
       if (compact.matches && event.target.closest('a')) showMenu(false);
     });
+    // A tap anywhere else, or focus moving on past the panel, closes it.
+    for (const type of ['click', 'focusin']) {
+      document.addEventListener(type, ({target}) => {
+        if (!isOpen() || nav.contains(target) || menu.contains(target) || target.closest('dialog')) return;
+        showMenu(false);
+        // Pressing the backdrop has already dropped focus, so hand it back.
+        if (target === scrim) menu.focus({preventScroll: true});
+      });
+    }
     compact.addEventListener('change', resizeMenu);
     resizeMenu();
   }
+
+  // iOS Safari applies :active styles only when a touch listener exists.
+  document.addEventListener('touchstart', () => {}, {passive: true});
 
   // Back to top. Hidden with visibility rather than opacity alone, so it is not
   // in the tab order until it is on screen, and it returns focus to the main
