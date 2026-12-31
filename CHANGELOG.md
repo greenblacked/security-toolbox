@@ -5,6 +5,22 @@ annotated Git tag in the form `vX.Y.Z`. See [releasing a version](docs/ci.md#rel
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-31
+
+### Added
+
+- Add an AI assistants and agents guide: ten vendor-neutral design rules for
+  assistants with tools, a harmless test for each, a marker test for prompt
+  injection and a stop list for a suspected compromise.
+- Add a worked security examples guide: ten common mistakes in application code
+  and operations, each with corrected code, a check, its limits and a source.
+
+### Security
+
+- Force the `ws` package that Miniflare loads in the deploy tooling to 8.23.4,
+  which fixes five denial of service advisories. The pinned Wrangler still asks
+  for an older `ws`.
+
 ## [0.3.1] - 2026-12-31
 
 ### Added
