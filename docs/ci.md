@@ -94,7 +94,7 @@ npm ci --ignore-scripts
 node scripts/build_site.cjs "$(mktemp -d)"
 python scripts/test_wrangler_helpers.py
 python scripts/test_release_notes.py
-export WRANGLER_VERSION=4.166.0
+export WRANGLER_VERSION=4.176.2
 python scripts/check_wrangler_pin.py
 node scripts/build_site.cjs
 python scripts/check_site.py site

@@ -114,7 +114,7 @@ jobs:
       name: production
       url: https://security.szolotov.com
     env:
-      WRANGLER_VERSION: '4.166.0'
+      WRANGLER_VERSION: '4.176.2'
       WRANGLER_SEND_METRICS: 'false'
       RELEASE_SHA: ${{ github.sha }}
     steps:
