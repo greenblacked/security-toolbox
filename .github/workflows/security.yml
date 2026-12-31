@@ -262,6 +262,9 @@ jobs:
                   job = $1; sub(/:$/, "", job); jobline = NR; has = 0; next
                 }
                 injobs && /^    timeout-minutes:[[:space:]]/ { has = 1 }
+                # A job that calls a local reusable workflow cannot set a
+                # timeout; the called jobs are audited in their own file.
+                injobs && /^    uses:[[:space:]]+\.\/\.github\/workflows\// { has = 1 }
                 END { if (job != "") print jobline "\t" job "\t" has }
               ' "$file"
             )
