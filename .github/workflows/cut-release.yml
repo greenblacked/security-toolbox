@@ -106,28 +106,15 @@ jobs:
           tag="v$VERSION"
           # Fetch refs before testing. Failure to contact origin fails closed.
           git fetch --force --tags origin
-          move_tag=false
           if git show-ref --verify --quiet "refs/tags/$tag"; then
             type=$(git cat-file -t "refs/tags/$tag")
             target=$(git rev-parse "refs/tags/$tag^{commit}")
-            if [ "$type" = tag ] && [ "$target" = "$GITHUB_SHA" ]; then
-              echo "::notice::$tag already points at this commit; retrying dispatch"
-            else
-              # A tag cut before the last promotion merged pins production to
-              # superseded content: release.yml deploys the tagged commit and refuses
-              # to run once main has moved past it. While the release is unpublished
-              # the tag is only a label, so move it to this commit. Once published it
-              # is immutable: bump the CHANGELOG instead of rewriting a release.
-              if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-                echo "::error::$tag is already published at $target and cannot be moved"
-                echo "::error::bump the CHANGELOG version, merge it to main, and release again"
-                exit 1
-              fi
-              echo "::warning::$tag points at $target, not $GITHUB_SHA; moving the unpublished tag"
-              move_tag=true
+            if [ "$type" != tag ] || [ "$target" != "$GITHUB_SHA" ]; then
+              echo "::error::$tag already exists and is not an annotated tag at $GITHUB_SHA"
+              exit 1
             fi
-          fi
-          if [ "$move_tag" = true ] || ! git show-ref --verify --quiet "refs/tags/$tag"; then
+            echo "::notice::$tag already points at this commit; retrying dispatch"
+          else
             current=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
             test "$current" = "$GITHUB_SHA" || { echo "::error::main moved"; exit 1; }
             python - "$RUNNER_TEMP/notes.md" "$RUNNER_TEMP/tag.json" <<'PY'
@@ -148,9 +135,6 @@ jobs:
           Path(request).write_text(json.dumps(body), encoding="utf-8")
           PY
             tag_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/tags" --input "$RUNNER_TEMP/tag.json" --jq .sha)
-            if [ "$move_tag" = true ]; then
-              gh api --method DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/$tag" --silent
-            fi
             gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$tag" -f sha="$tag_sha" --silent
           fi
       - name: Dispatch release on the tag

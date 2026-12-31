@@ -10,6 +10,11 @@ annotated Git tag in the form `vX.Y.Z`. See [releasing a version](docs/ci.md#rel
 - Add an AI assistants and agents guide: ten vendor-neutral design rules for
   assistants with tools, a harmless test for each, a marker test for prompt
   injection and a stop list for a suspected compromise.
+
+## [0.3.1] - 2026-12-31
+
+### Added
+
 - `Production drift`, a daily job that compares the production `version.txt`
   against the newest release tag.
 - `PR footer`, a workflow that removes a trailing tool-attribution footer from
@@ -17,16 +22,13 @@ annotated Git tag in the form `vX.Y.Z`. See [releasing a version](docs/ci.md#rel
 
 ### Changed
 
-- `Cut release` moves a tag that is still unpublished to the current `main` head
-  instead of failing. A tag cut before the last promotion merged left production
-  on the previous release with no way to catch up.
 - Replace the placeholder "site HTML is valid enough" CI job and the separate
   docs job with one job that builds the site and checks it.
 
 ### Fixed
 
-- Release and preview builds fetch full history, so pages show their last
-  updated date.
+- Release builds fetch full history, so production pages show their last updated
+  date.
 - The `intrusion-timeline` Google Cloud persistence query now matches method
   names in any case and includes `storage.setIamPermissions`, so IAM changes on
   Compute Engine resources and Cloud Storage buckets are no longer missed.
