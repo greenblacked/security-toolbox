@@ -10,6 +10,8 @@ annotated Git tag in the form `vX.Y.Z`. See [releasing a version](docs/ci.md#rel
 - Add an AI assistants and agents guide: ten vendor-neutral design rules for
   assistants with tools, a harmless test for each, a marker test for prompt
   injection and a stop list for a suspected compromise.
+- Add a worked security examples guide: ten common mistakes in application code
+  and operations, each with corrected code, a check, its limits and a source.
 
 ### Security
 
