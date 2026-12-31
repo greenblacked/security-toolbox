@@ -11,6 +11,9 @@ annotated Git tag in the form `vX.Y.Z`. See [releasing a version](docs/ci.md#rel
   `SHA256SUMS` and build attestations, to each new release.
 - Add GitHub Actions and GitLab CI examples that run the GKE report as a gate.
 - Run the README offline quick start on Linux and macOS in CI.
+- Add a learning path by starting level, weekly goals, matching lab links, a
+  security courses section and a general security certifications table to the
+  security engineering practice guide.
 - Add issue and pull request templates and a root contributing guide.
 
 ### Changed
