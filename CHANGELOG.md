@@ -5,6 +5,8 @@ annotated Git tag in the form `vX.Y.Z`. See [releasing a version](docs/ci.md#rel
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-31
+
 ### Added
 
 - Add an AI assistants and agents guide: ten vendor-neutral design rules for
