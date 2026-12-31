@@ -41,7 +41,7 @@ Delete the job, or set `continue-on-error: true` (GitHub) or `allow_failure: tru
 
 ## Prebuilt binaries
 
-Releases after v0.3.1 attach `stb` archives and a `SHA256SUMS` file. Download the archive for your platform with `SHA256SUMS`, then verify both before use:
+Releases after v0.4.0 attach `stb` archives and a `SHA256SUMS` file. Download the archive for your platform with `SHA256SUMS`, then verify both before use:
 
 ```bash
 sha256sum --check --ignore-missing SHA256SUMS   # macOS: shasum -a 256 --check --ignore-missing SHA256SUMS
