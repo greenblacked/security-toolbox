@@ -19,6 +19,7 @@ annotated Git tag in the form `vX.Y.Z`. See [releasing a version](docs/ci.md#rel
 - On small screens the navigation opens from a menu icon as a panel over the
   page. Cards answer a tap, and home page sections ease in while scrolling in
   browsers that support it. Reduced motion turns the movement off.
+- Guide pages on small screens show the floating back to top button too.
 
 ### Fixed
 

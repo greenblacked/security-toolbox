@@ -464,6 +464,6 @@
   .guide-tools .guide-jump { flex: 1; min-width: 0; margin: 0; }
   .guide-tools:has(.guide-search[hidden]):not(:has(details)) { display: none; }
   .guide-search { min-height: var(--target); padding-inline: .75rem; }
-  body:has(.guide-layout) :is(.search-floating, .to-top) { display: none; }
+  body:has(.guide-layout) .search-floating { display: none; }
   .guide-top-link { display: inline-flex; align-items: center; min-height: var(--target); color: var(--accent); }
 }
