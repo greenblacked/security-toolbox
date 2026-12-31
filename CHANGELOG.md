@@ -15,7 +15,8 @@ annotated Git tag in the form `vX.Y.Z`. See [releasing a version](docs/ci.md#rel
 
 ### Changed
 
-- Update Wrangler to 4.176.2.
+- Update Wrangler to 4.177.0, `markdown-it` to 15.2.2, `actions/setup-node` to
+  7.2.0 and `github/codeql-action` to 4.39.7.
 
 ### Fixed
 
