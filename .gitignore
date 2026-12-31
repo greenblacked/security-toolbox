@@ -10,10 +10,12 @@ target/
 
 # Written on the runner for a stage Preview or a release; not committed
 site/robots.txt
-site/_headers
 site/version.txt
 
-# Generated guide pages
+# Written by scripts/build_site.cjs from docs/, checks/, policies/ and plugins/.
+# The Markdown stays the source of truth, so a local build leaves a clean tree.
+site/about/
+site/checks/
 site/cloudflare/
 site/contributing/
 site/gcp/
@@ -21,8 +23,13 @@ site/labs/
 site/github/
 site/gitlab/
 site/kubernetes/
+site/pipeline-security/
 site/policies/
+site/release-trust/
+site/remediation/
+site/runtime-controls/
 site/secrets/
+site/security-engineering/
 site/skills/
 site/terraform/
 site/search/search_index.json

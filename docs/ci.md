@@ -1,6 +1,12 @@
 # CI and deploy
 
-The website uses a hand-written homepage, shared styles and a small first-party Markdown renderer. Guide source is in `docs/`; `node scripts/build_site.cjs` writes guide routes into `site/` for deployment. It disables raw HTML and fails on unresolved local Markdown links. A local search index supports keyboard-accessible guide search at `/search/`. Install the pinned parser with `npm ci --ignore-scripts`. The pull request dry-run builds the site and checks the Wrangler config without Cloudflare credentials.
+> This document is not published on the site. It is the internal runbook for
+> building, previewing and releasing it, and it names the credentials and
+> environment settings behind those paths, so it stays in the repository.
+
+The website uses a hand-written homepage, shared styles and a small first-party Markdown renderer. Guide source stays in `docs/`, checks and policies stay beside their code, and skill procedures are published straight from `plugins/security/skills/<name>/SKILL.md` with each `references/*.md` as a sub-page. `node scripts/build_site.cjs` renders all of it into `site/`; the generated routes are gitignored, so a local build leaves a clean tree. The renderer disables raw HTML and fails on an unresolved Markdown link, relative or absolute. A local search index supports a keyboard-accessible search dialog on the homepage and guides, and the build also writes `sitemap.xml`. Install the pinned parser with `npm ci --ignore-scripts`. The pull request dry-run builds the site and checks the Wrangler config without Cloudflare credentials.
+
+`python scripts/check_site.py site` verifies the rendered tree: every local file and anchor resolves, and every page has one `<h1>`, a `<main>` landmark, a title, a description, a canonical link and no duplicate ids. The `site check` CI job builds and runs it, so a renamed route or a heading that a table of contents links to cannot ship.
 
 ## Deployment paths
 
@@ -15,6 +21,12 @@ Development and staging upload named previews of `security`, write a commit SHA 
 A push to `main` runs Cut release. It requires the pushed SHA to be current `main` HEAD and the exact merge commit of a merged same-repository promotion PR. The PR source must be `stage` or `promotion/stage-to-main-<full-stage-sha>`. The recorded stage commit must remain reachable from `stage`, and the source and merged trees must equal that commit's tree. It derives the newest version and notes from `CHANGELOG.md`, creates an annotated `vX.Y.Z` tag, and explicitly dispatches Release on that tag because tags created with `GITHUB_TOKEN` do not trigger tag-push workflows. A manual Cut release dispatch on `main` follows the same checks; an optional version must match the newest changelog entry. A retry accepts an existing annotated tag only at the same SHA and never moves it. A newer version tag blocks an older release.
 
 Release also accepts a manually pushed tag or manual dispatch on a tag, validates the same exact promotion and current `main` HEAD, publishes a GitHub Release with changelog notes, then enters the protected `production` environment for deployment. The Worker job repeats provenance verification and checks that `main` has not moved immediately before deployment. Serialize promotions: a newer push can race the final check. The job builds the site and guides, records the active Worker version, deploys, verifies the commit and contents on `workers.dev`, confirms the custom domain and checks the new version serves 100% of traffic. If a later step fails after deployment begins, it attempts rollback to the recorded version. Custom-domain requests from GitHub runners may be blocked by Bot Fight Mode, so they are informational. Cut and release publication do not use Cloudflare credentials.
+
+`Production drift` runs daily on the default branch and compares `/version.txt` against the newest release tag, so a release that never ran cannot leave production silently stale. A 403 from the zone is reported as a notice rather than a failure, for the same Bot Fight Mode reason.
+
+## Pull request descriptions
+
+The `PR footer` workflow removes a trailing tool-attribution footer from a same-repository pull request description when it is opened or changed. A push to `dev`, `stage` or `main` sweeps the 30 most recently updated pull requests in any state.
 
 ## Verified preview artifacts
 
@@ -31,6 +43,10 @@ must still be available within its seven-day retention window. Verify the
 reported archive digest, the named preview assets and the custom domain
 revision after the replay. During initial rollout or after artifact expiration,
 recover through a reviewed source revert and a new signed build.
+
+## Static headers and caching
+
+`site/_headers` is committed and applies to production. It sets `Content-Security-Policy`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` and `Cross-Origin-Opener-Policy`, plus long-lived caching for the self-hosted font. The policy allows only same-origin scripts and styles, so inline `<script>` and `style=` attributes are not available: put behaviour in a file under `site/` instead. `scripts/prepare_stage_site.py` merges `X-Robots-Tag: noindex` into the existing `/*` block for previews; it does not run for production.
 
 ## Credentials and GitHub environments
 
@@ -52,6 +68,25 @@ Enable preview traffic on the production custom domain and verify DNS and certif
 
 After deployment, verify the Worker revision and status in Cloudflare, and check each domain from a client not blocked by Bot Fight Mode. If a production release fails, inspect the workflow rollback result and active version. If automatic rollback fails, use the Cloudflare dashboard or `wrangler rollback VERSION_ID --config deploy/wrangler.json --yes` with an authorised token, then verify the active version and site. Development and staging recovery follows the verified preview artifact procedure above. Do not enable a separate branch-triggered production deployment path.
 
+## Accepted dependency risks
+
+One advisory against `.github/requirements/checkov.txt` is accepted rather
+than fixed. It is recorded here because a dismissed alert with no reasoning
+is indistinguishable from one nobody read.
+
+**`ecdsa==0.19.2`** — a timing side channel on P-256 (Minerva). There is no
+patched release, and the project considers side channels out of scope.
+
+- It is reachable only through checkov's own dependency tree, in the
+  policy-tests job, which runs against first-party code and pinned fixtures
+  rather than untrusted input.
+- The attack needs many timing measurements of ECDSA signing operations. Nothing
+  in that job exposes the measurement.
+
+The alert is dismissed in Dependabot as `tolerable_risk`. Revisit when
+checkov lifts the pin, or when `ecdsa` ships a constant-time implementation —
+its own maintainers recommend the `cryptography` package for exactly that reason.
+
 ## Local checks
 
 ```bash
@@ -62,7 +97,8 @@ python scripts/test_release_notes.py
 export WRANGLER_VERSION=4.166.0
 python scripts/check_wrangler_pin.py
 node scripts/build_site.cjs
+python scripts/check_site.py site
 (cd deploy && npm ci --ignore-scripts && ./node_modules/.bin/wrangler deploy --dry-run --config wrangler.json --no-autoconfig --no-install-skills)
 ```
 
-Do not run a live Wrangler deploy from a workstation unless that upload is intended.
+`WRANGLER_VERSION` must match `deploy/package.json`; the workflow pins the same value and `check_wrangler_pin.py` fails when they drift. Do not run a live Wrangler deploy from a workstation unless that upload is intended.
