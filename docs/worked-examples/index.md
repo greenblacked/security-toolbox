@@ -55,7 +55,7 @@ print("OK")
 
 **Limits:** GitHub signs only the body, so a valid signature does not stop a replay. The `X-GitHub-Delivery` header is not signed either. Make the action behind the webhook idempotent, which means a repeated delivery changes nothing the second time.
 
-**Source:** GitHub Docs, [Validating webhook deliveries](https://raw.githubusercontent.com/github/docs/main/content/webhooks/using-webhooks/validating-webhook-deliveries.md), for the comparison advice and the test values. OWASP Cheat Sheet Series, [Webhook Security](https://raw.githubusercontent.com/OWASP/CheatSheetSeries/master/cheatsheets/Webhook_Security_Cheat_Sheet.md), for verifying the raw body and rejecting a missing signature.
+**Source:** GitHub Docs, [Validating webhook deliveries](https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries), for the comparison advice and the test values. OWASP Cheat Sheet Series, [Webhook Security](https://cheatsheetseries.owasp.org/cheatsheets/Webhook_Security_Cheat_Sheet.html), for verifying the raw body and rejecting a missing signature.
 
 ## Send to a user-supplied URL without reaching the internal network
 
@@ -171,7 +171,7 @@ if __name__ == "__main__":
 
 **Limits:** use an allow-list of hosts when the destinations are known. Keep an egress rule at the network as a second control. This client connects directly and ignores proxy settings. The timeout applies to each socket operation, not to the whole request. The [address checks table](/skills/security-review/class-checks/) lists what to ask in a code review.
 
-**Source:** OWASP Cheat Sheet Series, [Server-Side Request Forgery Prevention](https://raw.githubusercontent.com/OWASP/CheatSheetSeries/master/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.md).
+**Source:** OWASP Cheat Sheet Series, [Server-Side Request Forgery Prevention](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html).
 
 ## Store an upload under a name the server chose
 
@@ -227,7 +227,7 @@ if __name__ == "__main__":
 
 **Limits:** the first bytes do not prove that a file is harmless. Scan it, or re-encode images, before other people open it. When you serve a stored file, send the content type the server chose, `X-Content-Type-Options: nosniff` and `Content-Disposition: attachment`, and prefer a separate host name for user files.
 
-**Source:** OWASP Cheat Sheet Series, [File Upload](https://raw.githubusercontent.com/OWASP/CheatSheetSeries/master/cheatsheets/File_Upload_Cheat_Sheet.md).
+**Source:** OWASP Cheat Sheet Series, [File Upload](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html).
 
 ## Write log events as JSON so input cannot forge an entry
 
@@ -277,7 +277,7 @@ print("OK")
 
 **Limits:** the allow-list covers only the extra fields. Keep the message a fixed event name, because a secret inside the message text would still be written. This short formatter also leaves out exception details. See [Secrets](/secrets/) for keeping credentials out of code and logs.
 
-**Source:** OWASP Cheat Sheet Series, [Logging](https://raw.githubusercontent.com/OWASP/CheatSheetSeries/master/cheatsheets/Logging_Cheat_Sheet.md).
+**Source:** OWASP Cheat Sheet Series, [Logging](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html).
 
 ## Stop a value from being read as a command option
 
@@ -327,7 +327,7 @@ print("OK")
 
 **Limits:** here `-e` makes grep read the term as a pattern, and `--` ends option parsing before the path. Both are conventions, not guarantees, so check each program's manual. Prefer a library call when one exists. The [injection checks](/skills/security-review/class-checks/) cover this in a code review.
 
-**Source:** OWASP Cheat Sheet Series, [OS Command Injection Defense](https://raw.githubusercontent.com/OWASP/CheatSheetSeries/master/cheatsheets/OS_Command_Injection_Defense_Cheat_Sheet.md).
+**Source:** OWASP Cheat Sheet Series, [OS Command Injection Defense](https://cheatsheetseries.owasp.org/cheatsheets/OS_Command_Injection_Defense_Cheat_Sheet.html).
 
 ## Make a password reset token single use
 
@@ -388,7 +388,7 @@ print("OK")
 
 **Limits:** the 15-minute lifetime is an example value, not an OWASP figure. SHA-256 is this guide's choice for a token made of 256 random bits. Never use a fast hash like this for passwords or short codes.
 
-**Source:** OWASP Cheat Sheet Series, [Forgot Password](https://raw.githubusercontent.com/OWASP/CheatSheetSeries/master/cheatsheets/Forgot_Password_Cheat_Sheet.md), for random, stored securely, single use and expiring tokens, consistent messages and the `Host` header.
+**Source:** OWASP Cheat Sheet Series, [Forgot Password](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html), for random, stored securely, single use and expiring tokens, consistent messages and the `Host` header.
 
 ## Fix the accepted algorithm when you verify a JWT
 
@@ -444,7 +444,7 @@ print("OK")
 
 **Limits:** this proves who issued the token and for whom. The service still has to decide what that user may do. Load the public key from configuration or from the issuer's published key set at a fixed address, never from a URL or key inside the token. A valid token stays valid until it expires, so keep lifetimes short. See [API authorization and tenant isolation](/labs/api-authorization/) for that step and [CI identity claims](/labs/ci-identity/) for claims in CI tokens.
 
-**Source:** OWASP Cheat Sheet Series, [JSON Web Token](https://raw.githubusercontent.com/OWASP/CheatSheetSeries/master/cheatsheets/JSON_Web_Token_Cheat_Sheet.md), for fixing the accepted algorithm and refusing unsigned tokens. The required issuer, audience and expiry checks are this guide's addition.
+**Source:** OWASP Cheat Sheet Series, [JSON Web Token](https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_Cheat_Sheet.html), for fixing the accepted algorithm and refusing unsigned tokens. The required issuer, audience and expiry checks are this guide's addition.
 
 ## Alert on any use of a decoy service account
 
@@ -508,7 +508,7 @@ File `events.jsonl`:
 
 Then, in a sandbox project, make one authorised attempt to use the decoy and confirm that the alert reaches the on-call queue. Do not grant it a role to make the test pass.
 
-**Limits:** the sample events are simplified. Confirm the audit event shape, and whether impersonation events name the account by its numeric ID, in Google Cloud's audit log documentation before you rely on the match. `decoy_roles.sh` sees only direct roles in the project policy. It does not see group, folder or organisation grants, roles granted on a single resource such as a bucket, or grants to broad principals such as all authenticated users. Data Access logs are off by default for most Google Cloud services. An attempt to impersonate the decoy or to create a token for it may appear only in those logs, so confirm which services you must enable and prove it with the sandbox attempt above. The matcher also fires on administration of the decoy itself, such as creating it. See [logging and detection](/gcp/#logging-and-detection) and the [detection engineering](/skills/detection-engineering/) skill.
+**Limits:** the sample events are simplified. Google Cloud's [service account audit log examples](https://docs.cloud.google.com/iam/docs/audit-logging/examples-service-accounts) name the account by email address in some events and by numeric unique ID in others, so keep both values. Confirm the shape of a denied call with a real one before you rely on the match. `decoy_roles.sh` sees only direct roles in the project policy. It does not see group, folder or organisation grants, roles granted on a single resource such as a bucket, or grants to broad principals such as all authenticated users. Data Access logs are off by default for most Google Cloud services. Token creation is a Data Access event. The [Service Account Credentials audit logging page](https://docs.cloud.google.com/iam/docs/audit-logging/audit-logging-iamcreds) says these logs are on by default for methods such as `GenerateAccessToken`, while the examples page says you must enable them. Do not rely on either statement until the sandbox attempt above has reached your alert. The matcher also fires on administration of the decoy itself, such as creating it. See [logging and detection](/gcp/#logging-and-detection) and the [detection engineering](/skills/detection-engineering/) skill.
 
 **Source:** CISA, [advisory AA24-057A](https://www.cisa.gov/news-events/cybersecurity-advisories/aa24-057a), for creating canary service accounts and watching for their use. The code is this guide's own.
 
@@ -577,7 +577,7 @@ if __name__ == "__main__":
 
 **Check it:** run `python3 check_security_txt.py .well-known/security.txt` and expect `OK`. Change the year in a copy to 2025 and expect exit code 1. After a deploy, run `curl -fsS https://example.org/.well-known/security.txt -o security.txt` with your own host name, check the downloaded copy, and repeat for each public host name. Run the check on a schedule as well, because the date can pass without a commit. Send a test message to the contact address to prove that someone reads it.
 
-**Limits:** the 30-day warning is this guide's choice. The script covers only the `Contact` and `Expires` fields and is not a full validator. Confirm its rules, including the single `Expires` field and the accepted `Contact` schemes, against RFC 9116, which defines the format.
+**Limits:** the 30-day warning is this guide's choice. The script covers only the `Contact` and `Expires` fields and is not a full validator. [RFC 9116](https://www.rfc-editor.org/rfc/rfc9116.html), which defines the format, requires at least one `Contact` and exactly one `Expires`, and requires web addresses to use `https://`. It also recommends an `Expires` date less than a year ahead, which the script does not check. The script accepts only `mailto:`, `https://` and `tel:` contacts, which is stricter than the RFC.
 
 **Source:** CISA, [security.txt: A Simple File with Big Value](https://www.cisa.gov/news-events/news/securitytxt-simple-file-big-value).
 
