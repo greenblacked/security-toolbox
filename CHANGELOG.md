@@ -5,6 +5,22 @@ annotated Git tag in the form `vX.Y.Z`. See [releasing a version](docs/ci.md#rel
 
 ## [Unreleased]
 
+### Added
+
+- Attach `stb` archives for Linux and macOS (x86_64 and arm64), with
+  `SHA256SUMS` and build attestations, to each new release.
+- Add GitHub Actions and GitLab CI examples that run the GKE report as a gate.
+- Run the README offline quick start on Linux and macOS in CI.
+- Add issue and pull request templates and a root contributing guide.
+
+### Changed
+
+- Update Wrangler to 4.176.2.
+
+### Fixed
+
+- The Kubernetes workload report no longer pads its finding count on macOS.
+
 ## [0.4.0] - 2026-12-31
 
 ### Added

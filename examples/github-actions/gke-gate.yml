@@ -1,0 +1,56 @@
+# Copy to .github/workflows/gke-gate.yml in your repository.
+# Fails the run when the GKE report has a FAIL result.
+name: GKE gate
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions: {}
+
+env:
+  # Path, inside your repository, of the output of:
+  #   gcloud container clusters describe NAME --location LOCATION --format=json
+  CLUSTER_JSON: cluster.json
+
+jobs:
+  gke:
+    name: GKE report
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      actions: read  # upload-sarif reads this run on private repositories
+      contents: read
+      security-events: write  # upload SARIF to code scanning
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: greenblacked/security-toolbox
+          ref: 1cd1457a3beed7e0deffbbbb110f6a60ade21501  # v0.3.1
+          path: .security-toolbox
+          persist-credentials: false
+      - name: Build stb
+        working-directory: .security-toolbox/checks
+        run: |
+          set -Eeuo pipefail
+          rustup toolchain install
+          cargo build --release --locked -p stb
+      - name: Run the gate
+        run: |
+          set -Eeuo pipefail
+          # Exit codes: 0 clean, 1 findings, 2 bad input.
+          stb=.security-toolbox/checks/target/release/stb
+          # Print the report in the log, then write SARIF and keep its exit code.
+          "$stb" gke --file "$CLUSTER_JSON" || true
+          "$stb" gke --file "$CLUSTER_JSON" --format sarif > gke.sarif
+      - name: Upload results to code scanning
+        # Runs after a failing gate too. Private repositories need code scanning
+        # enabled; remove this step if the upload is refused.
+        if: ${{ !cancelled() && hashFiles('gke.sarif') != '' }}
+        uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066  # v4.39.3
+        with:
+          sarif_file: gke.sarif
+          category: stb-gke
