@@ -38,13 +38,27 @@ check_html /labs/ 'Hands-on security labs'
 check_html /labs/tls-rotation/ 'Verify TLS certificate rotation'
 
 path=/labs/security-toolbox-labs.tar.gz
-response=$(fetch "$path" '%{http_code} %{content_type} %header{x-content-type-options}')
-if [ "$response" != '200 application/gzip nosniff' ]; then
-  echo "::error::$path did not serve a gzip archive with nosniff ($response)" >&2
-  exit 1
-fi
-if ! printf '%s  %s\n' "$expected" "$body" | sha256sum --check --status; then
-  echo "::error::$path differs from the archive built for this preview deployment" >&2
+# The previous version can still be served just after an upload, so retry.
+verified=false
+attempt=0
+for delay in 0 2 4 8 16; do
+  sleep "$delay"
+  attempt=$((attempt + 1))
+  if ! response=$(fetch "$path" '%{http_code} %{content_type} %header{x-content-type-options}'); then
+    problem="could not be fetched"
+  elif [ "$response" != '200 application/gzip nosniff' ]; then
+    problem="did not serve a gzip archive with nosniff ($response)"
+  elif ! printf '%s  %s\n' "$expected" "$body" | sha256sum --check --status; then
+    served=$(sha256sum "$body")
+    problem="differs from the archive built for this preview deployment (expected sha256:$expected, served sha256:${served%% *})"
+  else
+    verified=true
+    break
+  fi
+  echo "::warning::$path $problem (attempt $attempt/5)"
+done
+if [ "$verified" != true ]; then
+  echo "::error::$path $problem" >&2
   exit 1
 fi
 python3 "$(dirname "$0")/check_lab_archive.py" "$body"

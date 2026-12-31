@@ -5,6 +5,31 @@ annotated Git tag in the form `vX.Y.Z`. See [releasing a version](docs/ci.md#rel
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-31
+
+### Added
+
+- `Production drift`, a daily job that compares the production `version.txt`
+  against the newest release tag.
+- `PR footer`, a workflow that removes a trailing tool-attribution footer from
+  pull request descriptions.
+
+### Changed
+
+- Replace the placeholder "site HTML is valid enough" CI job and the separate
+  docs job with one job that builds the site and checks it.
+
+### Fixed
+
+- Release builds fetch full history, so production pages show their last updated
+  date.
+- The `intrusion-timeline` Google Cloud persistence query now matches method
+  names in any case and includes `storage.setIamPermissions`, so IAM changes on
+  Compute Engine resources and Cloud Storage buckets are no longer missed.
+- Preview deployment checks of the lab archive, `home.css` and `theme.js` retry
+  a few times, so a briefly stale response after an upload no longer fails the
+  run. A mismatch that persists still fails.
+
 ## [0.3.0] - 2026-12-28
 
 ### Added
