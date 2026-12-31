@@ -7,6 +7,9 @@ annotated Git tag in the form `vX.Y.Z`. See [releasing a version](docs/ci.md#rel
 
 ### Added
 
+- Add an AI assistants and agents guide: ten vendor-neutral design rules for
+  assistants with tools, a harmless test for each, a marker test for prompt
+  injection and a stop list for a suspected compromise.
 - `Production drift`, a daily job that compares the production `version.txt`
   against the newest release tag.
 - `PR footer`, a workflow that removes a trailing tool-attribution footer from
