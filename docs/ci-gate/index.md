@@ -28,8 +28,10 @@ Run the job once with a [passing fixture](https://github.com/greenblacked/securi
 | Exit code | Meaning | What to do |
 | --- | --- | --- |
 | 0 | No failures. Warnings are allowed. | Review warnings and record why each stays. |
-| 1 | At least one control failed. | Open `gke.sarif` and fix the cluster, then export again. |
+| 1 | At least one control failed. | Read the report in the job log (GitHub) or `gke.sarif` (GitLab), fix the cluster, then export again. |
 | 2 | Bad input or usage. | Check the file path and that it is the JSON from the command above. |
+
+The GitHub example uploads results to code scanning, which a private repository has only if it is enabled. Without it, remove the upload step. The report is still printed in the job log.
 
 A committed export is only as fresh as its last update. To check the live cluster, export it in the same pipeline using short-lived credentials from workload identity federation, never a stored key.
 

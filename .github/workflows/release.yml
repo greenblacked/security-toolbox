@@ -138,7 +138,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -Eeuo pipefail
-          # --clobber replaces only these names, so a rerun is safe.
+          # --clobber lets a rerun replace these names. A full rerun rebuilds the
+          # archives, so their checksums change.
           gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP"/dist/*.tar.gz "$RUNNER_TEMP/dist/SHA256SUMS" \
             --repo "$GITHUB_REPOSITORY" --clobber
 

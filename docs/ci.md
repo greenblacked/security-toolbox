@@ -24,6 +24,10 @@ Release also accepts a manually pushed tag or manual dispatch on a tag, validate
 
 `Production drift` runs daily on the default branch and compares `/version.txt` against the newest release tag, so a release that never ran cannot leave production silently stale. A 403 from the zone is reported as a notice rather than a failure, for the same Bot Fight Mode reason.
 
+## Quick start and release binaries
+
+CI runs the README offline quick start on Ubuntu and macOS, and builds the `stb` archives through `stb binaries`. Release calls the same workflow, then attaches the archives and `SHA256SUMS` to the release with build attestations. The release is visible before the archives arrive. If a build fails, rerun the failed jobs within seven days, while the build artifacts exist.
+
 ## Pull request descriptions
 
 The `PR footer` workflow removes a trailing tool-attribution footer from a same-repository pull request description when it is opened or changed. A push to `dev`, `stage` or `main` sweeps the 30 most recently updated pull requests in any state.

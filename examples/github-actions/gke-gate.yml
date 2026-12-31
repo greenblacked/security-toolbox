@@ -19,6 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
+      actions: read  # upload-sarif reads this run on private repositories
       contents: read
       security-events: write  # upload SARIF to code scanning
     steps:
@@ -41,11 +42,13 @@ jobs:
         run: |
           set -Eeuo pipefail
           # Exit codes: 0 clean, 1 findings, 2 bad input.
-          .security-toolbox/checks/target/release/stb gke \
-            --file "$CLUSTER_JSON" --format sarif > gke.sarif
-      - name: Upload results
-        # Run after a failing gate too. Code scanning is not available on every
-        # repository; remove this step if the upload is refused.
+          stb=.security-toolbox/checks/target/release/stb
+          # Print the report in the log, then write SARIF and keep its exit code.
+          "$stb" gke --file "$CLUSTER_JSON" || true
+          "$stb" gke --file "$CLUSTER_JSON" --format sarif > gke.sarif
+      - name: Upload results to code scanning
+        # Runs after a failing gate too. Private repositories need code scanning
+        # enabled; remove this step if the upload is refused.
         if: ${{ !cancelled() && hashFiles('gke.sarif') != '' }}
         uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066  # v4.39.3
         with:

@@ -12,18 +12,19 @@ annotated Git tag in the form `vX.Y.Z`. See [releasing a version](docs/ci.md#rel
 - Add GitHub Actions and GitLab CI examples that run the GKE report as a gate.
 - Run the README offline quick start on Linux and macOS in CI.
 - Add issue and pull request templates and a root contributing guide.
-
-### Changed
-
-- Update Wrangler to 4.176.2.
-
-### Added
-
 - Add an AI assistants and agents guide: ten vendor-neutral design rules for
   assistants with tools, a harmless test for each, a marker test for prompt
   injection and a stop list for a suspected compromise.
 - Add a worked security examples guide: ten common mistakes in application code
   and operations, each with corrected code, a check, its limits and a source.
+
+### Changed
+
+- Update Wrangler to 4.176.2.
+
+### Fixed
+
+- The Kubernetes workload report no longer pads its finding count on macOS.
 
 ### Security
 
