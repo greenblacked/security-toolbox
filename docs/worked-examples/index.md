@@ -47,7 +47,7 @@ SECRET = b"It's a Secret to Everybody"
 GOOD = "sha256=757107ea0eb2509fc211221cce984b8a37570b6d7586c22c46f4379c8b043e17"
 assert is_genuine(SECRET, b"Hello, World!", GOOD)
 assert not is_genuine(SECRET, b"Hello, World! ", GOOD)  # one byte changed
-assert not is_genuine(SECRET, b"Hello, World!", None)   # header missing
+assert not is_genuine(SECRET, b"Hello, World!", None)  # header missing
 print("OK")
 ```
 
@@ -134,17 +134,28 @@ import safe_fetch
 
 class SafeFetchTest(unittest.TestCase):
     def test_blocked_addresses(self) -> None:
-        for ip in ("127.0.0.1", "10.0.0.5", "169.254.169.254", "224.0.0.1", "::1",
-                   "fd00:ec2::254", "::ffff:169.254.169.254", "64:ff9b::a9fe:a9fe"):
+        for ip in (
+            "127.0.0.1",
+            "10.0.0.5",
+            "169.254.169.254",
+            "224.0.0.1",
+            "::1",
+            "fd00:ec2::254",
+            "::ffff:169.254.169.254",
+            "64:ff9b::a9fe:a9fe",
+        ):
             with self.subTest(ip=ip):
                 self.assertFalse(safe_fetch.is_public(ip))
         self.assertTrue(safe_fetch.is_public("8.8.8.8"))
 
     def test_one_private_answer_blocks_the_name(self) -> None:
-        rows = [(socket.AF_INET, socket.SOCK_STREAM, 6, "", (ip, 443))
-                for ip in ("8.8.8.8", "10.0.0.5")]
-        with mock.patch("socket.getaddrinfo", return_value=rows), \
-                mock.patch("socket.create_connection") as connect:
+        rows = [
+            (socket.AF_INET, socket.SOCK_STREAM, 6, "", (ip, 443)) for ip in ("8.8.8.8", "10.0.0.5")
+        ]
+        with (
+            mock.patch("socket.getaddrinfo", return_value=rows),
+            mock.patch("socket.create_connection") as connect,
+        ):
             with self.assertRaises(ValueError):
                 safe_fetch.deliver("https://hooks.example.org/x", b"{}")
             connect.assert_not_called()
@@ -235,8 +246,11 @@ FIELDS = ("user", "outcome", "request_id")  # allow-list: other extra fields are
 
 class JsonLines(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
-        event = {"time": self.formatTime(record), "level": record.levelname,
-                 "event": record.getMessage()}
+        event = {
+            "time": self.formatTime(record),
+            "level": record.levelname,
+            "event": record.getMessage(),
+        }
         event.update({k: str(getattr(record, k)) for k in FIELDS if hasattr(record, k)})
         return json.dumps(event)  # escapes CR, LF and other control characters
 
@@ -284,7 +298,10 @@ def count_matches(term: str, path: Path) -> int:
         raise ValueError("invalid search term")
     done = subprocess.run(
         ["grep", "-c", "-F", "-e", term, "--", str(path.resolve())],
-        capture_output=True, text=True, timeout=5, check=False,
+        capture_output=True,
+        text=True,
+        timeout=5,
+        check=False,
     )
     if done.returncode > 1:  # 0 is a match, 1 is no match, 2 is an error
         raise RuntimeError("search failed")
@@ -296,8 +313,9 @@ with tempfile.TemporaryDirectory() as tmp:
     notes.write_text("run it with --version\nplain line\n", encoding="utf-8")
 
     # No shell is used, yet grep still reads the value as an option.
-    unsafe = subprocess.run(["grep", "-c", "--version", str(notes)],
-                            capture_output=True, text=True, check=False)
+    unsafe = subprocess.run(
+        ["grep", "-c", "--version", str(notes)], capture_output=True, text=True, check=False
+    )
     assert unsafe.stdout.strip() != "1"
 
     assert count_matches("--version", notes) == 1
@@ -336,8 +354,9 @@ def issue(db: sqlite3.Connection, user_id: int, now: float) -> str:
     token = secrets.token_urlsafe(32)
     with db:
         db.execute("DELETE FROM reset WHERE user_id = ?", (user_id,))
-        db.execute("INSERT INTO reset VALUES (?, ?, ?)",
-                   (digest(token), user_id, now + TTL_SECONDS))
+        db.execute(
+            "INSERT INTO reset VALUES (?, ?, ?)", (digest(token), user_id, now + TTL_SECONDS)
+        )
     return token  # goes into the email only, never into a log
 
 
@@ -346,7 +365,8 @@ def redeem(db: sqlite3.Connection, token: str, now: float) -> int | None:
     with db:
         row = db.execute(
             "DELETE FROM reset WHERE digest = ? AND expires > ? RETURNING user_id",
-            (digest(token), now)).fetchone()
+            (digest(token), now),
+        ).fetchone()
     return row[0] if row else None
 
 
@@ -355,12 +375,12 @@ db.execute("CREATE TABLE reset (digest TEXT PRIMARY KEY, user_id INTEGER, expire
 now = time.time()
 first = issue(db, 7, now)
 second = issue(db, 7, now)
-assert redeem(db, first, now) is None                       # replaced by the newer token
+assert redeem(db, first, now) is None  # replaced by the newer token
 assert db.execute("SELECT digest FROM reset").fetchone()[0] != second
 assert redeem(db, second, now) == 7
-assert redeem(db, second, now) is None                      # single use
+assert redeem(db, second, now) is None  # single use
 late = issue(db, 7, now)
-assert redeem(db, late, now + TTL_SECONDS + 1) is None      # expired
+assert redeem(db, late, now + TTL_SECONDS + 1) is None  # expired
 print("OK")
 ```
 
@@ -389,9 +409,11 @@ AUDIENCE = "orders-api"
 
 def verify(token: str, public_key: ec.EllipticCurvePublicKey) -> dict:
     return jwt.decode(
-        token, public_key,
+        token,
+        public_key,
         algorithms=["ES256"],  # fixed in code, never read from the token header
-        issuer=ISSUER, audience=AUDIENCE,
+        issuer=ISSUER,
+        audience=AUDIENCE,
         options={"require": ["exp", "iss", "aud", "sub"]},
     )
 
@@ -405,8 +427,9 @@ rejected = {
     "other algorithm": jwt.encode(claims, "0" * 64, algorithm="HS256"),
     "unsigned": jwt.encode(claims, None, algorithm="none"),
     "other audience": jwt.encode(claims | {"aud": "billing-api"}, key, algorithm="ES256"),
-    "no expiry": jwt.encode({k: v for k, v in claims.items() if k != "exp"}, key,
-                            algorithm="ES256"),
+    "no expiry": jwt.encode(
+        {k: v for k, v in claims.items() if k != "exp"}, key, algorithm="ES256"
+    ),
 }
 for name, token in rejected.items():
     try:
@@ -445,8 +468,7 @@ def touches_decoy(event: dict) -> bool:
 
 
 def main() -> int:
-    hits = [e for e in (json.loads(line) for line in sys.stdin if line.strip())
-            if touches_decoy(e)]
+    hits = [e for e in (json.loads(line) for line in sys.stdin if line.strip()) if touches_decoy(e)]
     for event in hits:
         print("PAGE decoy used:", event.get("insertId", "unknown"))
     return 1 if hits else 0
@@ -546,8 +568,9 @@ def problems(text: str, now: dt.datetime) -> list[str]:
 if __name__ == "__main__":
     if len(sys.argv) != 2:
         sys.exit("usage: check_security_txt.py FILE")
-    issues = problems(Path(sys.argv[1]).read_text(encoding="utf-8"),
-                      dt.datetime.now(dt.timezone.utc))
+    issues = problems(
+        Path(sys.argv[1]).read_text(encoding="utf-8"), dt.datetime.now(dt.timezone.utc)
+    )
     print("\n".join(issues) or "OK")
     sys.exit(1 if issues else 0)
 ```
