@@ -63,7 +63,7 @@ WHERE timestamp BETWEEN TIMESTAMP('2026-09-01') AND TIMESTAMP('2026-10-21')
 ORDER BY timestamp
 ```
 
-Persistence and tampering (method names are matched by suffix because the prefix differs per API version):
+Persistence and tampering (method names are matched by suffix because the prefix differs per API version, and without regard to case because services spell them differently: `SetIamPolicy` on a project, `v1.compute.instances.setIamPolicy` on an instance; Cloud Storage logs a bucket policy change as `storage.setIamPermissions`):
 
 ```sql
 SELECT timestamp, protopayload_auditlog.methodName AS method,
@@ -73,7 +73,7 @@ SELECT timestamp, protopayload_auditlog.methodName AS method,
 FROM `PROJECT.DATASET.cloudaudit_googleapis_com_activity`
 WHERE timestamp BETWEEN TIMESTAMP('2026-09-01') AND TIMESTAMP('2026-10-21')
   AND REGEXP_CONTAINS(protopayload_auditlog.methodName,
-    r'(SetIamPolicy|CreateServiceAccount|CreateServiceAccountKey|UploadServiceAccountKey|CreateWorkloadIdentityPool(Provider)?|UpdateWorkloadIdentityPool(Provider)?|DeleteSink|UpdateSink|CreateExclusion|UpdateExclusion|UpdateBucket|DeleteBucket|firewalls\.(insert|patch|update)|instances\.setMetadata|projects\.setCommonInstanceMetadata)$')
+    r'(?i)(SetIamPolicy|setIamPermissions|CreateServiceAccount|CreateServiceAccountKey|UploadServiceAccountKey|CreateWorkloadIdentityPool(Provider)?|UpdateWorkloadIdentityPool(Provider)?|DeleteSink|UpdateSink|CreateExclusion|UpdateExclusion|UpdateBucket|DeleteBucket|firewalls\.(insert|patch|update)|instances\.setMetadata|projects\.setCommonInstanceMetadata)$')
 ORDER BY timestamp
 ```
 
