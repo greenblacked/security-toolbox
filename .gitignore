@@ -17,6 +17,7 @@ site/version.txt
 site/about/
 site/ai-assistants/
 site/checks/
+site/ci-gate/
 site/cloudflare/
 site/contributing/
 site/gcp/
