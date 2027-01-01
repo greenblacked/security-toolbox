@@ -22,6 +22,12 @@ annotated Git tag in the form `vX.Y.Z`. See [releasing a version](docs/ci.md#rel
   page. Cards answer a tap, and home page sections ease in while scrolling in
   browsers that support it. Reduced motion turns the movement off.
 - Guide pages on small screens show the floating back to top button too.
+- The home page groups the guides under subheadings with a "Start here" link,
+  and the introduction says what the site offers.
+- Serif headings use a self-hosted Instrument Serif font, so they look the same
+  on every platform.
+- On small screens the back to top button shows only while scrolling up or when
+  focused, and the theme switch in the menu is a plain row.
 
 ### Fixed
 

@@ -99,6 +99,10 @@
   const progress = document.querySelector('.scroll-progress > span');
   let queued = false;
   let lastRatio;
+  // On small screens the button covers text, so it shows only on the way up.
+  const narrow = matchMedia('(max-width: 37rem)');
+  let lastY = window.scrollY;
+  let readingDown = true;
   const update = () => {
     queued = false;
     const scrollY = window.scrollY;
@@ -112,6 +116,14 @@
     }
     header?.classList.toggle('is-stuck', scrollY > 8);
     toTop.classList.toggle('is-shown', scrollY > 600);
+    // Small movements are ignored so a resting thumb does not make it flicker.
+    // Rubber-band scrolling past either end is clamped out first.
+    const y = Math.min(Math.max(0, scrollY), Math.max(0, root.scrollHeight - window.innerHeight));
+    if (Math.abs(y - lastY) >= 8) {
+      readingDown = y > lastY;
+      lastY = y;
+    }
+    toTop.classList.toggle('is-tucked', narrow.matches && readingDown);
   };
   const queue = () => {
     if (queued) return;
