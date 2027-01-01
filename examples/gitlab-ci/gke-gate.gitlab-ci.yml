@@ -1,0 +1,28 @@
+# Merge into .gitlab-ci.yml. Fails the pipeline when the GKE report has a FAIL.
+stages: [test]
+
+gke-gate:
+  stage: test
+  image: rust:1.100.0-slim-bookworm@sha256:bb875b0f8ce726053e259034848c471840e96bfe591fd52556178ae9a05e6126
+  timeout: 15 minutes
+  variables:
+    # Path, inside your repository, of the output of:
+    #   gcloud container clusters describe NAME --location LOCATION --format=json
+    CLUSTER_JSON: cluster.json
+    STB_REF: 1cd1457a3beed7e0deffbbbb110f6a60ade21501  # v0.3.1
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  before_script:
+    - apt-get update -qq && apt-get install -qq -y --no-install-recommends git ca-certificates >/dev/null
+    - git init -q /tmp/stb
+    - git -C /tmp/stb fetch -q --depth 1 https://github.com/greenblacked/security-toolbox.git "$STB_REF"
+    - git -C /tmp/stb checkout -q --detach FETCH_HEAD
+    - (cd /tmp/stb/checks && cargo build --release --locked -p stb)
+  script:
+    # Exit codes: 0 clean, 1 findings, 2 bad input.
+    - /tmp/stb/checks/target/release/stb gke --file "$CLUSTER_JSON" --format sarif > gke.sarif
+  artifacts:
+    when: always
+    paths: [gke.sarif]
+    expire_in: 30 days
