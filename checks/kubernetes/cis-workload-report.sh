@@ -151,5 +151,6 @@ if [ -z "$all" ]; then
   exit 0
 fi
 printf 'CONTROL\tOBJECT\tDETAIL\n%s\n' "$all" | awk -F'\t' '{ printf "%-28s %-40s %s\n", $1, $2, $3 }'
-echo "findings: $(wc -l <<<"$all")"
+# BSD wc pads its output; arithmetic expansion strips it.
+echo "findings: $(($(wc -l <<<"$all")))"
 exit 1

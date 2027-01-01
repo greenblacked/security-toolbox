@@ -78,6 +78,7 @@ add('guides', 'Cloudflare Workers deployment security', 'docs/cloudflare/index.m
 add('guides', 'Supply chain', 'docs/supply-chain/index.md', '/supply-chain/');
 add('guides', 'Secrets', 'docs/secrets/index.md', '/secrets/');
 add('guides', 'Pipeline security gates', 'docs/pipeline-security/index.md', '/pipeline-security/');
+add('guides', 'Run a check as a CI gate', 'docs/ci-gate/index.md', '/ci-gate/');
 add('guides', 'Release verification', 'docs/release-trust/index.md', '/release-trust/');
 add('guides', 'Kubernetes runtime checks', 'docs/runtime-controls/index.md', '/runtime-controls/');
 add('guides', 'Vulnerability remediation', 'docs/remediation/index.md', '/remediation/');
