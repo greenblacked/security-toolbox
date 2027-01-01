@@ -36,6 +36,12 @@ checks/target/release/stb gke --file checks/gke/fixtures/cluster-good.json \
   --format sarif > gke.sarif
 ```
 
+## Run a check in CI
+
+The [CI gate guide](docs/ci-gate/index.md) has complete GitHub Actions and GitLab CI examples that fail a pipeline when the GKE report finds a failure.
+
+Releases after v0.4.0 attach prebuilt `stb` archives for Linux and macOS with a `SHA256SUMS` file.
+
 ## Run against your infrastructure
 
 ### GKE cluster

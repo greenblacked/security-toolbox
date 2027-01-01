@@ -5,6 +5,36 @@ annotated Git tag in the form `vX.Y.Z`. See [releasing a version](docs/ci.md#rel
 
 ## [Unreleased]
 
+## [0.5.0] - 2027-01-01
+
+### Added
+
+- Attach `stb` archives for Linux and macOS (x86_64 and arm64), with
+  `SHA256SUMS` and build attestations, to each new release.
+- Add GitHub Actions and GitLab CI examples that run the GKE report as a gate.
+- Run the README offline quick start on Linux and macOS in CI.
+- Add issue and pull request templates and a root contributing guide.
+
+### Changed
+
+- Update Wrangler to 4.177.0, `markdown-it` to 15.2.2, `actions/setup-node` to
+  7.2.0, `github/codeql-action` to 4.39.7 and the test-only `jsonschema` crate to
+  0.67.0.
+- On small screens the navigation opens from a menu icon as a panel over the
+  page. Cards answer a tap, and home page sections ease in while scrolling in
+  browsers that support it. Reduced motion turns the movement off.
+- Guide pages on small screens show the floating back to top button too.
+- The home page groups the guides under subheadings with a "Start here" link,
+  and the introduction says what the site offers.
+- Serif headings use a self-hosted Instrument Serif font, so they look the same
+  on every platform.
+- On small screens the back to top button shows only while scrolling up or when
+  focused, and the theme switch in the menu is a plain row.
+
+### Fixed
+
+- The Kubernetes workload report no longer pads its finding count on macOS.
+
 ## [0.4.0] - 2026-12-31
 
 ### Added
