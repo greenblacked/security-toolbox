@@ -15,7 +15,9 @@ annotated Git tag in the form `vX.Y.Z`. See [releasing a version](docs/ci.md#rel
 
 ### Changed
 
-- Update Wrangler to 4.176.2.
+- Update Wrangler to 4.177.0, `markdown-it` to 15.2.2, `actions/setup-node` to
+  7.2.0, `github/codeql-action` to 4.39.7 and the test-only `jsonschema` crate to
+  0.67.0.
 - On small screens the navigation opens from a menu icon as a panel over the
   page. Cards answer a tap, and home page sections ease in while scrolling in
   browsers that support it. Reduced motion turns the movement off.
