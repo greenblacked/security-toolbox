@@ -292,12 +292,17 @@
   visualViewport?.addEventListener('resize', fitSearchViewport);
   visualViewport?.addEventListener('scroll', fitSearchViewport);
 
-  function openSearch(trigger, remembered) {
+  function openSearch(trigger, remembered, typing = false) {
     if (dialog.open) return;
     returnFocus = trigger;
     dialog.showModal();
     fitSearchViewport();
-    if (!touchInput.matches && !remembered) {
+    // Someone already typing keeps their keyboard; a plain tap on a Search
+    // button on a touch screen should not raise one.
+    if (typing) {
+      input.focus();
+      input.setSelectionRange(input.value.length, input.value.length);
+    } else if (!touchInput.matches && !remembered) {
       input.focus();
       input.select();
     }
@@ -334,6 +339,30 @@
       floating.classList.toggle('is-visible', !entry.isIntersecting);
     });
     observer.observe(headerTrigger);
+  }
+  // The homepage field is a doorway into the same dialog: a click, the first
+  // typed character or Enter opens it and carries the text across. Focus alone
+  // does not, so tabbing past the field stays put.
+  const homeSearch = document.querySelector('[data-home-search]');
+  if (homeSearch) {
+    const field = homeSearch.querySelector('input');
+    const openFromField = () => {
+      if (field.value) input.value = field.value;
+      field.value = '';
+      openSearch(field, undefined, true);
+    };
+    field.addEventListener('click', openFromField);
+    field.addEventListener('input', event => {
+      if (field.value && !event.isComposing) openFromField();
+    });
+    field.addEventListener('compositionend', () => {
+      if (field.value) openFromField();
+    });
+    homeSearch.addEventListener('submit', event => {
+      event.preventDefault();
+      openFromField();
+    });
+    homeSearch.hidden = false;
   }
   closeButton.addEventListener('click', () => dialog.close());
   examples.addEventListener('click', event => {
