@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="A practical security operations flow for prevention, authorized assessments, detection, incident response, and recovery.">
   <title>Security Toolbox | Security operations and team responsibilities</title>
@@ -14,7 +15,8 @@
   <meta name="twitter:card" content="summary">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <script src="/boot.js"></script>
-  <link rel="preload" href="/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/ibm-plex-sans-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/ibm-plex-sans-latin-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/home.css">
   <script src="/theme.js" defer></script>
   <script src="/search.js" defer></script>
@@ -41,152 +43,183 @@
     </div>
   </header>
 
-  <main id="main" class="wrap" tabindex="-1">
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <h1 id="hero-title">Security operations <em>in practice.</em></h1>
-        <p>Free security guides, hands-on labs and runnable checks for cloud, Kubernetes and CI/CD.</p>
-        <div class="hero-actions"><a class="button primary" href="/#guides">Browse guides</a></div>
-      </div>
-
-      <fieldset class="finding">
-        <legend>Permission review</legend>
-        <div class="finding-options">
-          <label><input type="radio" name="example" value="kubernetes" checked>Kubernetes</label>
-          <label><input type="radio" name="example" value="actions">GitHub Actions</label>
-        </div>
-        <div class="finding-detail finding-kubernetes">
-          <h2><code>list</code> on <code>secrets</code></h2>
-          <p>This permission lets an identity read Secret values throughout the scope of its grant.</p>
-          <p><strong>Review</strong> the role binding and whether the workload needs Secret access.</p>
-          <a class="text-link" href="/kubernetes/#rbac">Read the RBAC guide →</a>
-        </div>
-        <div class="finding-detail finding-actions">
-          <h2><code>permissions: write-all</code></h2>
-          <p>A workflow-level grant gives jobs broad write access wherever repository policy allows it.</p>
-          <p><strong>Review</strong> which jobs publish or modify content. Grant write access only to those jobs.</p>
-          <a class="text-link" href="/github/#the-token-and-permission-model">Read the token permissions guide →</a>
-        </div>
-      </fieldset>
-    </section>
-
-    <section id="guides" class="section section-layout" aria-labelledby="guides-title" tabindex="-1">
-      <div class="section-heading">
-        <h2 id="guides-title">Hardening guides</h2>
-        <a class="start-here" href="/start/"><strong>Start here <span aria-hidden="true">→</span></strong><span>New to the toolbox? Follow the security flow first.</span></a>
-        <a class="text-link" href="/about/">Browse all security domains <span aria-hidden="true">→</span></a>
-      </div>
-      <div class="guide-groups">
-        <h3 id="guides-cloud">Cloud and infrastructure</h3>
-        <ul class="guide-list" aria-labelledby="guides-cloud">
-          <li><a class="guide" href="/gcp/"><h4>Google Cloud</h4><p>IAM, organisation policies, logging, and storage exposure.</p><span aria-hidden="true">→</span></a></li>
-          <li><a class="guide" href="/terraform/"><h4>Terraform</h4><p>Plan review with Checkov and OPA/Conftest.</p><span aria-hidden="true">→</span></a></li>
-          <li><a class="guide" href="/cloudflare/"><h4>Cloudflare Workers</h4><p>Deployment credentials, public routes, and release recovery.</p><span aria-hidden="true">→</span></a></li>
-        </ul>
-        <h3 id="guides-kubernetes">Kubernetes and containers</h3>
-        <ul class="guide-list" aria-labelledby="guides-kubernetes">
-          <li><a class="guide" href="/kubernetes/"><h4>Kubernetes / GKE</h4><p>Pod security, RBAC, network policy, and cluster controls.</p><span aria-hidden="true">→</span></a></li>
-          <li><a class="guide" href="/runtime-controls/"><h4>Kubernetes runtime checks</h4><p>Test access, admission, traffic boundaries and detection coverage.</p><span aria-hidden="true">→</span></a></li>
-        </ul>
-        <h3 id="guides-delivery">CI/CD and supply chain</h3>
-        <ul class="guide-list" aria-labelledby="guides-delivery">
-          <li><a class="guide" href="/github/"><h4>GitHub Actions</h4><p>Workflow permissions, SHA pinning, OIDC, and supply-chain controls.</p><span aria-hidden="true">→</span></a></li>
-          <li><a class="guide" href="/gitlab/"><h4>GitLab CI</h4><p>Runner isolation, protected refs, and CI job token access.</p><span aria-hidden="true">→</span></a></li>
-          <li><a class="guide" href="/pipeline-security/"><h4>Pipeline security gates</h4><p>Choose scanners and distinguish findings from failed scans.</p><span aria-hidden="true">→</span></a></li>
-          <li><a class="guide" href="/supply-chain/"><h4>Supply chain</h4><p>Build provenance, dependencies, and artifact integrity.</p><span aria-hidden="true">→</span></a></li>
-          <li><a class="guide" href="/release-trust/"><h4>Release verification</h4><p>Verify the image, signer, build evidence and deployment identity.</p><span aria-hidden="true">→</span></a></li>
-        </ul>
-        <h3 id="guides-risk">Secrets, vulnerabilities and AI</h3>
-        <ul class="guide-list" aria-labelledby="guides-risk">
-          <li><a class="guide" href="/secrets/"><h4>Secrets</h4><p>Secret storage, delivery, and rotation.</p><span aria-hidden="true">→</span></a></li>
-          <li><a class="guide" href="/remediation/"><h4>Vulnerability remediation</h4><p>Prioritise findings, ship fixes and collect audit evidence.</p><span aria-hidden="true">→</span></a></li>
-          <li><a class="guide" href="/ai-assistants/"><h4>AI assistants and agents</h4><p>Limit what a misled assistant can read, change and send.</p><span aria-hidden="true">→</span></a></li>
-        </ul>
-        <h3 id="guides-practice">Practice and examples</h3>
-        <ul class="guide-list" aria-labelledby="guides-practice">
-          <li><a class="guide" href="/security-engineering/"><h4>Security engineering practice</h4><p>A learning path, four weeks of exercises, free courses and security, cloud and Kubernetes certifications.</p><span aria-hidden="true">→</span></a></li>
-          <li><a class="guide" href="/worked-examples/"><h4>Worked security examples</h4><p>Ten common mistakes, corrected code and a check for each.</p><span aria-hidden="true">→</span></a></li>
-        </ul>
+  <main id="main" tabindex="-1">
+    <div class="chooser">
+    <section class="pick" aria-labelledby="hero-title">
+      <div class="wrap home-column">
+        <h1 id="hero-title">What are you securing?</h1>
+        <p class="lead">Free guides, checks, labs and policies. Pick a platform or search.</p>
+        <form class="home-search" role="search" action="/" method="get" data-home-search hidden>
+          <label class="visually-hidden" for="home-query">Search guides, checks and labs</label>
+          <input id="home-query" name="q" type="search" maxlength="120" placeholder="Search: RBAC, OIDC, bucket…" autocomplete="off" enterkeyhint="search">
+        </form>
+        <noscript><p class="no-search">Search needs JavaScript. <a href="#guides">Browse all guides</a></p></noscript>
+        <fieldset class="chips">
+          <legend class="visually-hidden">Platform</legend>
+          <label class="chip"><input type="radio" name="platform" id="pick-gke" value="gke" checked><span>GKE</span></label>
+          <label class="chip"><input type="radio" name="platform" id="pick-gcp" value="gcp"><span>Google Cloud</span></label>
+          <label class="chip"><input type="radio" name="platform" id="pick-terraform" value="terraform"><span>Terraform</span></label>
+          <label class="chip"><input type="radio" name="platform" id="pick-github" value="github"><span>GitHub Actions</span></label>
+          <label class="chip"><input type="radio" name="platform" id="pick-gitlab" value="gitlab"><span>GitLab CI</span></label>
+          <label class="chip"><input type="radio" name="platform" id="pick-supply" value="supply"><span>Supply chain</span></label>
+        </fieldset>
       </div>
     </section>
 
-    <section class="section section-layout" aria-labelledby="flow-title">
-      <div class="section-heading">
-        <h2 id="flow-title">From risk to verified fix</h2>
-        <a class="text-link" href="/start/">Follow the security flow →</a>
-      </div>
-      <ol class="security-steps">
-            <li><a href="/start/#1-govern-and-identify">Govern and identify</a></li>
-            <li><a href="/start/#2-protect">Protect</a></li>
-            <li><a href="/start/#3-validate-controls">Validate controls</a></li>
-            <li><a href="/start/#4-detect-and-investigate">Detect and investigate</a></li>
-            <li><a href="/start/#5-respond-and-recover">Respond and recover</a></li>
-            <li><a href="/start/#6-improve-and-retest">Improve and retest</a></li>
-          </ol>
-    </section>
+    <div class="wrap home-column">
+      <section class="platform platform-gke" aria-labelledby="gke-title">
+        <h2 id="gke-title">Kubernetes and GKE</h2>
+        <ul class="rows">
+          <li><a href="/kubernetes/"><span class="kind">Guide</span> <span class="row-text"><strong>Kubernetes / GKE</strong> <span>Pod security, RBAC, network policy, cluster controls</span></span></a></li>
+          <li><a href="/checks/gke/"><span class="kind">Check</span> <span class="row-text"><strong>GKE cluster report</strong> <span>Workload Identity, private nodes, cluster settings</span></span></a></li>
+          <li><a href="/labs/gke-configuration/"><span class="kind">Lab</span> <span class="row-text"><strong>GKE configuration review</strong> <span>Practise on a saved configuration</span></span></a></li>
+          <li><a href="/policies/kubernetes/"><span class="kind">Policy</span> <span class="row-text"><strong>Kubernetes manifest policies</strong> <span>Conftest rules for pods and workloads</span></span></a></li>
+        </ul>
+        <div class="sample">
+          <h3>What the GKE check prints</h3>
+          <div class="terminal">
+            <p class="term-muted"><code>$ checks/gke/gke-report.sh --file checks/gke/fixtures/cluster-bad.json</code></p>
+            <p class="term-muted"><code>cluster: legacy  location: europe-west1-b</code></p>
+            <details name="finding" open>
+              <summary><span class="fail">FAIL</span> <span>Workload Identity</span></summary>
+              <div class="fix"><p>enable with --workload-pool=PROJECT_ID.svc.id.goog</p><a href="/kubernetes/#cluster-gke">See this control in the GKE guide<span class="visually-hidden">: Workload Identity</span></a></div>
+            </details>
+            <details name="finding">
+              <summary><span class="fail">FAIL</span> <span>Node pools use GKE metadata server</span></summary>
+              <div class="fix"><p>set --workload-metadata=GKE_METADATA on every node pool</p><a href="/kubernetes/#cluster-gke">See this control in the GKE guide<span class="visually-hidden">: Node pools use GKE metadata server</span></a></div>
+            </details>
+            <details name="finding">
+              <summary><span class="fail">FAIL</span> <span>Shielded GKE Nodes</span></summary>
+              <div class="fix"><p>enable with --enable-shielded-nodes</p><a href="/kubernetes/#cluster-gke">See this control in the GKE guide<span class="visually-hidden">: Shielded GKE Nodes</span></a></div>
+            </details>
+            <details name="finding">
+              <summary><span class="fail">FAIL</span> <span>NetworkPolicy configured</span></summary>
+              <div class="fix"><p>use GKE Dataplane V2 (--enable-dataplane-v2) or enable network policy</p><a href="/kubernetes/#network">See this control in the GKE guide<span class="visually-hidden">: NetworkPolicy configured</span></a></div>
+            </details>
+            <details name="finding">
+              <summary><span class="fail">FAIL</span> <span>Private nodes</span></summary>
+              <div class="fix"><p>a listed pool allows public nodes; use --enable-private-nodes</p><a href="/kubernetes/#control-plane-exposure">See this control in the GKE guide<span class="visually-hidden">: Private nodes</span></a></div>
+            </details>
+            <details name="finding">
+              <summary><span class="fail">FAIL</span> <span>Legacy ABAC disabled</span></summary>
+              <div class="fix"><p>disable with --no-enable-legacy-authorization</p><a href="/kubernetes/#cluster-gke">See this control in the GKE guide<span class="visually-hidden">: Legacy ABAC disabled</span></a></div>
+            </details>
+            <details name="finding">
+              <summary><span class="warn">WARN</span> <span>Release channel set</span></summary>
+              <div class="fix"><p>enrol in a release channel (REGULAR or STABLE)</p><a href="/kubernetes/#cluster-gke">See this control in the GKE guide<span class="visually-hidden">: Release channel set</span></a></div>
+            </details>
+            <p class="term-note">7 of 14 result lines shown; the full run has 9 FAIL and 5 WARN. A sample cluster from the repository.</p>
+          </div>
+        </div>
+      </section>
+      <section class="platform platform-gcp" aria-labelledby="gcp-title">
+        <h2 id="gcp-title">Google Cloud</h2>
+        <ul class="rows">
+          <li><a href="/gcp/"><span class="kind">Guide</span> <span class="row-text"><strong>Google Cloud</strong> <span>IAM, organisation policies, logging, storage exposure</span></span></a></li>
+          <li><a href="/checks/gcp/"><span class="kind">Check</span> <span class="row-text"><strong>GCP IAM baseline check</strong> <span>Review a project's IAM policy</span></span></a></li>
+          <li><a href="/policies/checkov/"><span class="kind">Policy</span> <span class="row-text"><strong>Custom Checkov checks</strong> <span>IAM, storage and firewall guardrails</span></span></a></li>
+          <li><a href="/skills/access-review/"><span class="kind">Skill</span> <span class="row-text"><strong>Access review</strong> <span>Use evidence to reduce overbroad grants</span></span></a></li>
+        </ul>
+      </section>
+      <section class="platform platform-terraform" aria-labelledby="terraform-title">
+        <h2 id="terraform-title">Terraform</h2>
+        <ul class="rows">
+          <li><a href="/terraform/"><span class="kind">Guide</span> <span class="row-text"><strong>Terraform</strong> <span>Plan review with Checkov and OPA/Conftest</span></span></a></li>
+          <li><a href="/policies/terraform/"><span class="kind">Policy</span> <span class="row-text"><strong>Terraform plan policies</strong> <span>Conftest rules for Google Cloud plans</span></span></a></li>
+          <li><a href="/labs/terraform-policy/"><span class="kind">Lab</span> <span class="row-text"><strong>Terraform policy gate</strong> <span>Block a risky plan</span></span></a></li>
+          <li><a href="/skills/iac-review/"><span class="kind">Skill</span> <span class="row-text"><strong>IaC review</strong> <span>Check a plan for risky changes</span></span></a></li>
+        </ul>
+      </section>
+      <section class="platform platform-github" aria-labelledby="github-title">
+        <h2 id="github-title">GitHub Actions</h2>
+        <ul class="rows">
+          <li><a href="/github/"><span class="kind">Guide</span> <span class="row-text"><strong>GitHub Actions</strong> <span>Workflow permissions, SHA pinning, OIDC</span></span></a></li>
+          <li><a href="/checks/github-actions/"><span class="kind">Check</span> <span class="row-text"><strong>GitHub Actions checklist</strong> <span>A manual review: permissions, SHA pins, OIDC</span></span></a></li>
+          <li><a href="/labs/ci-identity/"><span class="kind">Lab</span> <span class="row-text"><strong>CI identity claims</strong> <span>Decide which synthetic identity claims to trust</span></span></a></li>
+          <li><a href="/pipeline-security/"><span class="kind">Guide</span> <span class="row-text"><strong>Pipeline security gates</strong> <span>Tell findings from failed scans</span></span></a></li>
+        </ul>
+      </section>
+      <section class="platform platform-gitlab" aria-labelledby="gitlab-title">
+        <h2 id="gitlab-title">GitLab CI</h2>
+        <ul class="rows">
+          <li><a href="/gitlab/"><span class="kind">Guide</span> <span class="row-text"><strong>GitLab CI runner isolation</strong> <span>Runners, protected refs, job token access</span></span></a></li>
+          <li><a href="/ci-gate/"><span class="kind">Guide</span> <span class="row-text"><strong>Run a check as a CI gate</strong> <span>Run the GKE report as a pipeline gate</span></span></a></li>
+          <li><a href="/release-trust/"><span class="kind">Guide</span> <span class="row-text"><strong>Release verification</strong> <span>Verify image, signer and build evidence</span></span></a></li>
+        </ul>
+      </section>
+      <section class="platform platform-supply" aria-labelledby="supply-title">
+        <h2 id="supply-title">Supply chain</h2>
+        <ul class="rows">
+          <li><a href="/supply-chain/"><span class="kind">Guide</span> <span class="row-text"><strong>Supply chain</strong> <span>Provenance, dependencies, artifact integrity</span></span></a></li>
+          <li><a href="/labs/artifact-provenance/"><span class="kind">Lab</span> <span class="row-text"><strong>Artifact provenance gate</strong> <span>Accept only what you can trace</span></span></a></li>
+          <li><a href="/labs/dependency-triage/"><span class="kind">Lab</span> <span class="row-text"><strong>Dependency remediation queue</strong> <span>Order fixes by urgency</span></span></a></li>
+          <li><a href="/skills/dependency-triage/"><span class="kind">Skill</span> <span class="row-text"><strong>Dependency triage</strong> <span>Prioritise alerts by reachability</span></span></a></li>
+        </ul>
+      </section>
+    </div>
+    </div>
 
-    <section id="teams" class="section section-layout" aria-labelledby="teams-title">
-      <div class="section-heading">
-        <h2 id="teams-title">Who does what</h2>
-        <a class="text-link" href="/teams/">See the team handoffs <span aria-hidden="true">→</span></a>
-      </div>
-      <ul class="guide-list">
-        <li><a class="guide" href="/teams/#red-team-and-authorized-offensive-security"><h3>Red team</h3><p>Conduct authorized assessments and report evidence and impact.</p><span aria-hidden="true">→</span></a></li>
-        <li><a class="guide" href="/teams/#blue-team-and-defensive-operations"><h3>Blue team</h3><p>Monitor, investigate, escalate, and improve defensive controls.</p><span aria-hidden="true">→</span></a></li>
-        <li><a class="guide" href="/teams/#purple-team-and-joint-validation"><h3>Purple team</h3><p>Compare exercise evidence with detections and retest fixes.</p><span aria-hidden="true">→</span></a></li>
+    <section class="wrap home-column jobs" aria-labelledby="jobs-title">
+      <h2 id="jobs-title">Or start from the job</h2>
+      <ul class="job-list">
+        <li><a href="/start/"><strong>I am new here</strong> <span>Security flow</span></a></li>
+        <li><a href="/secrets/#when-a-secret-leaks"><strong>Something was leaked</strong> <span>Secrets guide</span></a></li>
+        <li><a href="/skills/#review-changes-and-access"><strong>Review a change</strong> <span>Review skills</span></a></li>
+        <li><a href="/labs/"><strong>Practise safely</strong> <span>Hands-on labs</span></a></li>
       </ul>
     </section>
 
-    <section id="checks" class="section" aria-labelledby="checks-title">
-      <div class="section-title-row"><h2 id="checks-title">Checks and policies</h2></div>
-      <div class="tool-grid">
-        <div class="tool-panel">
-          <header class="tool-panel-heading">
-            <h3>Check existing systems</h3>
-            <a class="text-link" href="/checks/">View all checks</a>
-          </header>
-          <ul>
-            <li><a href="/checks/gke/"><strong>GKE cluster report</strong><span>Workload Identity, private nodes, and cluster settings</span><span aria-hidden="true">→</span></a></li>
-            <li><a href="/checks/kubernetes/"><strong>Kubernetes CIS workload report</strong><span>Pod security and cluster-admin bindings</span><span aria-hidden="true">→</span></a></li>
-            <li><a href="/checks/github-actions/"><strong>GitHub Actions checklist</strong><span>Permissions, SHA pins, and OIDC</span><span aria-hidden="true">→</span></a></li>
-          </ul>
-        </div>
-        <div class="tool-panel">
-          <header class="tool-panel-heading">
-            <h3>Gate changes</h3>
-            <a class="text-link" href="/policies/">View all policies</a>
-          </header>
-          <ul>
-            <li><a href="/policies/terraform/"><strong>Terraform plan policies</strong><span>Conftest rules for Google Cloud plans</span><span aria-hidden="true">→</span></a></li>
-            <li><a href="/policies/kubernetes/"><strong>Kubernetes manifest policies</strong><span>Conftest rules for pods and workload templates</span><span aria-hidden="true">→</span></a></li>
-            <li><a href="/policies/checkov/"><strong>Custom Checkov checks</strong><span>Google Cloud IAM, storage, and firewall guardrails</span><span aria-hidden="true">→</span></a></li>
-          </ul>
-        </div>
+    <section id="guides" class="wrap home-column directory" aria-labelledby="guides-title" tabindex="-1">
+      <h2 id="guides-title">All guides</h2>
+        <ul class="link-list">
+          <li><a href="/kubernetes/">Kubernetes / GKE</a></li>
+          <li><a href="/runtime-controls/">Kubernetes runtime checks</a></li>
+          <li><a href="/gcp/">Google Cloud</a></li>
+          <li><a href="/terraform/">Terraform</a></li>
+          <li><a href="/cloudflare/">Cloudflare Workers</a></li>
+          <li><a href="/github/">GitHub Actions</a></li>
+          <li><a href="/gitlab/">GitLab CI</a></li>
+          <li><a href="/pipeline-security/">Pipeline security gates</a></li>
+          <li><a href="/ci-gate/">Run a check as a CI gate</a></li>
+          <li><a href="/supply-chain/">Supply chain</a></li>
+          <li><a href="/release-trust/">Release verification</a></li>
+          <li><a href="/secrets/">Secrets</a></li>
+          <li><a href="/remediation/">Vulnerability remediation</a></li>
+          <li><a href="/ai-assistants/">AI assistants and agents</a></li>
+          <li><a href="/security-engineering/">Security engineering practice</a></li>
+          <li><a href="/worked-examples/">Worked security examples</a></li>
+        </ul>
+    </section>
+
+    <section id="checks" class="wrap home-column directory" aria-labelledby="checks-title" tabindex="-1">
+      <h2 id="checks-title">Checks and policies</h2>
+      <div class="link-columns">
+        <ul class="link-list" aria-label="Checks">
+          <li><a href="/checks/">All checks</a></li>
+          <li><a href="/checks/gke/">GKE cluster report</a></li>
+          <li><a href="/checks/kubernetes/">Kubernetes workloads</a></li>
+          <li><a href="/checks/gcp/">GCP IAM baseline</a></li>
+          <li><a href="/checks/github-actions/">GitHub Actions checklist</a></li>
+        </ul>
+        <ul class="link-list" aria-label="Policies">
+          <li><a href="/policies/">All policies</a></li>
+          <li><a href="/policies/terraform/">Terraform plan policies</a></li>
+          <li><a href="/policies/kubernetes/">Kubernetes manifest policies</a></li>
+          <li><a href="/policies/checkov/">Custom Checkov checks</a></li>
+        </ul>
       </div>
     </section>
 
-    <section id="skills" class="section section-layout" aria-labelledby="skills-title">
-      <div class="section-heading skill-overview">
-        <h2 id="skills-title">Security review skills</h2>
-        <p>Reusable procedures for infrastructure review, hardening, and incident response.</p>
-        <a class="text-link" href="/skills/">Browse all security skills <span aria-hidden="true">→</span></a>
-      </div>
-      <ul class="skill-preview" role="list">
-        <li><a href="/skills/iac-review/"><strong>Infrastructure-as-code review</strong><span>Check a Terraform plan for risky changes.</span><span aria-hidden="true">→</span></a></li>
-        <li><a href="/skills/access-review/"><strong>Access review</strong><span>Use evidence to reduce overbroad grants.</span><span aria-hidden="true">→</span></a></li>
-        <li><a href="/skills/compromise-evidence-preservation/"><strong>Compromise evidence preservation</strong><span>Capture evidence and preserve chain of custody.</span><span aria-hidden="true">→</span></a></li>
-        <li><a href="/skills/intrusion-timeline/"><strong>Intrusion timeline</strong><span>Rebuild what an actor did from audit logs.</span><span aria-hidden="true">→</span></a></li>
-      </ul>
+    <section id="skills" class="wrap home-column directory" aria-labelledby="skills-title">
+      <h2 id="skills-title">Security review skills</h2>
+        <ul class="link-list">
+          <li><a href="/skills/">All security skills</a></li>
+          <li><a href="/skills/iac-review/">Infrastructure-as-code review</a></li>
+          <li><a href="/skills/access-review/">Access review</a></li>
+          <li><a href="/skills/compromise-evidence-preservation/">Compromise evidence preservation</a></li>
+          <li><a href="/skills/intrusion-timeline/">Intrusion timeline</a></li>
+        </ul>
     </section>
-
-    <section class="section section-layout" aria-labelledby="story-title">
-      <div><h2 id="story-title">Why Security Toolbox exists</h2></div>
-      <div>
-        <p>How read-only checks, security guides, and hands-on exercises fit together.</p>
-        <a class="text-link" href="/story/">Read the project story <span aria-hidden="true">→</span></a>
-      </div>
-    </section>
-
   </main>
 
   <footer class="site-footer">

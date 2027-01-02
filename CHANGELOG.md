@@ -5,6 +5,8 @@ annotated Git tag in the form `vX.Y.Z`. See [releasing a version](docs/ci.md#rel
 
 ## [Unreleased]
 
+## [0.5.0] - 2027-01-01
+
 ### Added
 
 - Attach `stb` archives for Linux and macOS (x86_64 and arm64), with
