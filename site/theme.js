@@ -1,21 +1,26 @@
-// theme-init.js has already applied the stored choice before first paint; read it
-// back so this file and the toggle agree without touching storage twice.
+// boot.js has already applied a saved choice before first paint. Without one,
+// nothing is set on the page and the label tracks the device as it changes.
 const toggle = document.getElementById('theme-toggle');
-let current = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+const deviceDark = matchMedia('(prefers-color-scheme: dark)');
+const currentTheme = () => document.documentElement.dataset.theme || (deviceDark.matches ? 'dark' : 'light');
 
 function renderTheme() {
-  document.documentElement.dataset.theme = current;
+  const current = currentTheme();
   toggle.textContent = current === 'dark' ? 'Dark' : 'Light';
   toggle.setAttribute('aria-label', `${toggle.textContent} theme. Switch to ${current === 'dark' ? 'light' : 'dark'} theme`);
 }
 
 renderTheme();
 toggle.hidden = false;
+deviceDark.addEventListener('change', renderTheme);
 toggle.addEventListener('click', () => {
-  current = current === 'dark' ? 'light' : 'dark';
+  const next = currentTheme() === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  const meta = document.querySelector('meta[name="color-scheme"]');
+  if (meta) meta.content = next;
   renderTheme();
   try {
-    localStorage.setItem('theme', current);
+    localStorage.setItem('theme', next);
   } catch {
     // Keep the selected theme for the current page.
   }
