@@ -5,6 +5,12 @@ annotated Git tag in the form `vX.Y.Z`. See [releasing a version](docs/ci.md#rel
 
 ## [Unreleased]
 
+### Added
+
+- Add a learning path by starting level, weekly goals, matching lab links, a
+  security courses section and a general security certifications table to the
+  security engineering practice guide.
+
 ## [0.5.0] - 2027-01-01
 
 ### Added
